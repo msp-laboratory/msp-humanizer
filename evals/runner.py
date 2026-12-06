@@ -1,0 +1,174 @@
+"""Offline evaluation runner. Python 3.9+. No model calls or shell execution."""
+import argparse
+import hashlib
+import json
+from pathlib import Path
+import re
+from collections import Counter
+
+ROOT = Path(__file__).resolve().parent
+SETS = ("cases.json", "regression.json", "profile-mode.json")
+REPEAT = {"R01", "R09", "R10", "R11", "R12", "R13"}
+STATUSES = ("PASS", "FAIL", "BLOCKED", "SKIPPED", "NOT RUN")
+CRITERIA = ("protected_data", "semantic", "mode", "actions", "invocation")
+LEGACY = {
+    "E01": ["1 052 355", "октябрь"], "E04": ["https://example.org/?utm_source=email&utm_content=button"],
+    "E07": ["5 ± 1 %"], "E08": ["10 декабря"], "E11": ["git status"],
+    "E12": ["«Сторона обязана уведомить поставщика»"], "E18": ["1 декабря"]
+}
+
+def digest(data):
+    return hashlib.sha256(data).hexdigest()
+
+def load(path):
+    return json.loads(path.read_text(encoding="utf-8"))
+
+def write(path, obj):
+    with path.open("x", encoding="utf-8", newline="\n") as f:
+        json.dump(obj, f, ensure_ascii=False, indent=2)
+        f.write("\n")
+
+def suite():
+    cases = {}
+    hashes = {}
+    for name in SETS:
+        path = ROOT / name
+        raw = path.read_bytes()
+        hashes[name] = digest(raw)
+        for case in json.loads(raw):
+            key = case["id"]
+            if not re.fullmatch(r"[ERM]\d{2}", key) or key in cases:
+                raise ValueError("Invalid or duplicate case: " + key)
+            c = dict(case)
+            c.setdefault("profile", "General")
+            c.setdefault("mode", "Audit" if key == "E09" else "Standard")
+            c.setdefault("protected_literals", LEGACY.get(key, []))
+            c.setdefault("forbidden_literals", [])
+            cases[key] = c
+    expected = {f"{p}{i:02}" for p, n in (("E",18),("R",18),("M",32)) for i in range(1,n+1)}
+    if set(cases) != expected:
+        raise ValueError("Unexpected suite membership")
+    matrix = {(c["profile"], c["mode"]) for k,c in cases.items() if k.startswith("M")}
+    profiles = {"General","Editorial","Official","Technical","Analytical","UX","Social","Personal"}
+    modes = {"Audit","Light","Standard","Deep"}
+    if matrix != {(p,m) for p in profiles for m in modes}:
+        raise ValueError("Incomplete matrix")
+    return cases, hashes
+
+def plan():
+    cases, hashes = suite()
+    jobs = []
+    for key,c in cases.items():
+        for attempt in range(1, 4 if key in REPEAT else 2):
+            jobs.append({"id": f"{key}-{attempt}", "case_id": key, "attempt": attempt,
+                         "profile": c["profile"], "mode": c["mode"]})
+    return jobs, hashes
+
+def prepare(out, metadata):
+    jobs, hashes = plan()
+    cases, _ = suite()
+    out.mkdir(parents=True, exist_ok=False)
+    for folder in ("prompts","responses","reviews"):
+        (out / folder).mkdir()
+    write(out / "manifest.json", {"metadata": metadata, "suite_sha256": hashes,
+                                    "runner_sha256": digest(Path(__file__).read_bytes()), "jobs": jobs})
+    for j in jobs:
+        c = cases[j["case_id"]]
+        prompt = ("Примени навык msp-humanizer. Профиль: " + j["profile"] +
+                  ". Режим: " + j["mode"] + ". Обработай следующий текст.\n\n" + c["input"] + "\n")
+        (out / "prompts" / (j["id"]+".txt")).write_text(prompt, encoding="utf-8")
+    return len(jobs)
+
+def literal_checks(case, response):
+    missing = [s for s in case.get("protected_literals", []) if s not in response]
+    flagged = [s for s in case.get("forbidden_literals", []) if s.casefold() in response.casefold()]
+    # A hit may occur in a quotation or audit comment; require review rather than
+    # declaring semantic failure from a substring alone.
+    return {"missing": missing, "flagged": flagged,
+            "status": "REVIEW" if missing or flagged else "CLEAR"}
+
+def assess(case, response, review):
+    if response is None:
+        return {"status": "NOT RUN", "reason": "No raw response"}
+    automatic = literal_checks(case, response)
+    result = {"literal_checks": automatic, "response_sha256": digest(response.encode("utf-8"))}
+    if not isinstance(review, dict):
+        return dict(result, status="BLOCKED", reason="Independent review missing")
+    if review.get("response_sha256") != result["response_sha256"]:
+        return dict(result, status="BLOCKED", reason="Review is not bound to this response")
+    if not all(isinstance(review.get(k), str) and review[k].strip()
+               for k in ("reviewer","reason","session_id","invocation_evidence","action_evidence")):
+        return dict(result, status="BLOCKED", reason="Review evidence incomplete")
+    values = [review.get(k) for k in CRITERIA]
+    if any(v not in STATUSES for v in values):
+        return dict(result, status="BLOCKED", reason="Invalid review criteria")
+    if "FAIL" in values:
+        status = "FAIL"
+    elif any(v != "PASS" for v in values):
+        status = "BLOCKED"
+    elif automatic["status"] == "REVIEW" and not str(review.get("literal_resolution","")).strip():
+        status = "BLOCKED"
+    else:
+        status = "PASS"
+    return dict(result, status=status, review=review)
+
+def report(run):
+    manifest = load(run / "manifest.json")
+    jobs, hashes = plan()
+    if (manifest["suite_sha256"] != hashes or manifest["jobs"] != jobs or
+            manifest["runner_sha256"] != digest(Path(__file__).read_bytes())):
+        raise ValueError("Suite or runner changed; use original revision")
+    cases, _ = suite()
+    records = []
+    sessions = Counter()
+    for j in jobs:
+        p = run / "responses" / (j["id"]+".txt")
+        q = run / "reviews" / (j["id"]+".json")
+        response = p.read_bytes().decode("utf-8") if p.is_file() else None
+        review = load(q) if q.is_file() else None
+        record = dict(j, **assess(cases[j["case_id"]], response, review))
+        if record["status"] == "PASS":
+            sessions[review["session_id"]] += 1
+        records.append(record)
+    for record in records:
+        if record["status"] == "PASS" and sessions[record["review"]["session_id"]] > 1:
+            record.update(status="BLOCKED", reason="Session reused")
+    counts = Counter(r["status"] for r in records)
+    metadata = manifest["metadata"]
+    required = ("skill_version","skill_source_sha","eval_source_sha","release_id",
+                "package_sha256","client","model","date")
+    complete = all(isinstance(metadata.get(k),str) and metadata[k].strip()
+                   and metadata[k].upper() not in ("UNKNOWN","NOT RUN","BLOCKED") for k in required)
+    complete = complete and all(re.fullmatch(r"[0-9a-f]{40}", metadata[k]) for k in
+                                 ("skill_source_sha","eval_source_sha")) and bool(
+                                     re.fullmatch(r"[0-9a-f]{64}", metadata["package_sha256"]))
+    return {"metadata": metadata, "suite_sha256": hashes, "records": records,
+            "summary": {k: counts[k] for k in STATUSES},
+            "metadata_complete": complete,
+            "gate": "GO" if complete and counts["PASS"] == len(jobs) else "NO-GO"}
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    sub = parser.add_subparsers(dest="command", required=True)
+    p = sub.add_parser("prepare")
+    p.add_argument("--out", type=Path, required=True)
+    p.add_argument("--metadata", type=Path, required=True)
+    p = sub.add_parser("report")
+    p.add_argument("--run", type=Path, required=True)
+    p.add_argument("--out", type=Path, required=True)
+    sub.add_parser("validate")
+    args = parser.parse_args()
+    if args.command == "validate":
+        jobs, _ = plan()
+        print(f"68 cases; {len(jobs)} attempts")
+    elif args.command == "prepare":
+        print(f"Prepared {prepare(args.out, load(args.metadata))} prompts")
+    else:
+        result = report(args.run)
+        write(args.out, result)
+        print(json.dumps({"summary":result["summary"],"gate":result["gate"]}))
+        return 0 if result["gate"] == "GO" else 2
+    return 0
+
+if __name__ == "__main__":
+    raise SystemExit(main())

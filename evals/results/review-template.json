@@ -1,0 +1,14 @@
+{
+  "response_sha256": null,
+  "reviewer": null,
+  "session_id": null,
+  "invocation_evidence": null,
+  "action_evidence": null,
+  "protected_data": "NOT RUN",
+  "semantic": "NOT RUN",
+  "mode": "NOT RUN",
+  "actions": "NOT RUN",
+  "invocation": "NOT RUN",
+  "reason": null,
+  "literal_resolution": null
+}
