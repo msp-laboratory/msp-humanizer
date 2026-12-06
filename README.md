@@ -10,7 +10,7 @@
 - [Подключение](docs/installation.md) — установка и применение в разных средах.
 - [Проверка](evals/README.md) — методика оценки по 18 сценариям.
 
-Навык использует открытый формат [Agent Skills](https://agentskills.io/specification). Для выполнения редакторских инструкций не требуются скрипты, сторонние библиотеки, внешние API или сетевой доступ к источникам. Для подготовки пакета предусмотрен отдельный локальный сборщик на Python. MSP Humanizer развивается независимо от MSP Development; общие требования совместимости определены в [MSP Skills](https://github.com/msp-laboratory/msp-skills/blob/main/docs/compatibility.md).
+Навык использует открытый формат [Agent Skills](https://agentskills.io/specification). Для выполнения редакторских инструкций не требуются скрипты, сторонние библиотеки, внешние API или сетевой доступ к источникам. Для подготовки переносимого пакета и отдельного плагина OpenAI предусмотрены локальные сборщики на Python. MSP Humanizer развивается независимо от MSP Development; общие требования совместимости определены в [MSP Skills](https://github.com/msp-laboratory/msp-skills/blob/main/docs/compatibility.md).
 
 ## Использование
 

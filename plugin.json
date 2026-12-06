@@ -1,0 +1,28 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "msp-humanizer",
+  "version": "0.1.0",
+  "description": "Russian prose editing and review with MSP Humanizer.",
+  "author": {
+    "name": "MSP Lab",
+    "email": "lab@msp-dszn.ru"
+  },
+  "repository": "https://github.com/msp-laboratory/msp-humanizer",
+  "extensions": {
+    "com.openai": {
+      "interface": {
+        "displayName": "MSP Humanizer",
+        "shortDescription": "Russian text editing and review",
+        "longDescription": "Edit Russian prose for clarity, accuracy and genre fit while preserving meaning, facts, links and technical terminology. Eight profiles and four editing modes. No external connections.",
+        "developerName": "MSP Lab",
+        "category": "Productivity",
+        "capabilities": [],
+        "defaultPrompt": [
+          "Отредактируй текст, сохранив смысл и факты.",
+          "Проведи редакторский аудит технической документации.",
+          "Примени профиль Official и режим Standard."
+        ]
+      }
+    }
+  }
+}
