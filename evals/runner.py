@@ -64,23 +64,46 @@ def plan():
                          "profile": c["profile"], "mode": c["mode"]})
     return jobs, hashes
 
+def prompt_bytes(job, case):
+    return ("Примени навык msp-humanizer. Профиль: " + job["profile"] +
+            ". Режим: " + job["mode"] +
+            ". Обработай следующий текст.\n\n" + case["input"] + "\n").encode("utf-8")
+
+def external_path(path):
+    resolved = path.resolve()
+    repo = ROOT.parent.resolve()
+    if resolved == repo or repo in resolved.parents:
+        raise ValueError("Run data must be outside the source repository")
+    return resolved
+
 def prepare(out, metadata):
     jobs, hashes = plan()
     cases, _ = suite()
+    out = external_path(out)
+    if not isinstance(metadata, dict):
+        raise ValueError("Metadata must be an object")
     out.mkdir(parents=True, exist_ok=False)
     for folder in ("prompts","responses","reviews"):
         (out / folder).mkdir()
-    write(out / "manifest.json", {"metadata": metadata, "suite_sha256": hashes,
-                                    "runner_sha256": digest(Path(__file__).read_bytes()), "jobs": jobs})
+    prompt_hashes = {}
     for j in jobs:
-        c = cases[j["case_id"]]
-        prompt = ("Примени навык msp-humanizer. Профиль: " + j["profile"] +
-                  ". Режим: " + j["mode"] + ". Обработай следующий текст.\n\n" + c["input"] + "\n")
-        (out / "prompts" / (j["id"]+".txt")).write_text(prompt, encoding="utf-8")
+        data = prompt_bytes(j, cases[j["case_id"]])
+        (out / "prompts" / (j["id"]+".txt")).write_bytes(data)
+        prompt_hashes[j["id"]] = digest(data)
+    write(out / "manifest.json", {"metadata": metadata, "suite_sha256": hashes,
+                                  "runner_sha256": digest(Path(__file__).read_bytes()),
+                                  "prompt_sha256": prompt_hashes, "jobs": jobs})
     return len(jobs)
 
+def literal_present(value, response):
+    # Numeric boundaries also reject decimals and grouped digits.
+    if value.isdecimal():
+        return bool(re.search(r"(?<!\d)(?<!\d[., \u00a0\u202f])" + re.escape(value) +
+                              r"(?!\d)(?![., \u00a0\u202f]\d)", response))
+    return value in response
+
 def literal_checks(case, response):
-    missing = [s for s in case.get("protected_literals", []) if s not in response]
+    missing = [s for s in case.get("protected_literals", []) if not literal_present(s, response)]
     flagged = [s for s in case.get("forbidden_literals", []) if s.casefold() in response.casefold()]
     # A hit may occur in a quotation or audit comment; require review rather than
     # declaring semantic failure from a substring alone.
@@ -90,6 +113,8 @@ def literal_checks(case, response):
 def assess(case, response, review):
     if response is None:
         return {"status": "NOT RUN", "reason": "No raw response"}
+    if not response.strip():
+        return {"status": "BLOCKED", "reason": "Empty raw response"}
     automatic = literal_checks(case, response)
     result = {"literal_checks": automatic, "response_sha256": digest(response.encode("utf-8"))}
     if not isinstance(review, dict):
@@ -106,35 +131,57 @@ def assess(case, response, review):
         status = "FAIL"
     elif any(v != "PASS" for v in values):
         status = "BLOCKED"
-    elif automatic["status"] == "REVIEW" and not str(review.get("literal_resolution","")).strip():
+    elif automatic["status"] == "REVIEW" and not (isinstance(review.get("literal_resolution"), str) and review["literal_resolution"].strip()):
         status = "BLOCKED"
     else:
         status = "PASS"
     return dict(result, status=status, review=review)
 
 def report(run):
+    run = external_path(run)
     manifest = load(run / "manifest.json")
     jobs, hashes = plan()
     if (manifest["suite_sha256"] != hashes or manifest["jobs"] != jobs or
             manifest["runner_sha256"] != digest(Path(__file__).read_bytes())):
         raise ValueError("Suite or runner changed; use original revision")
     cases, _ = suite()
+    expected_hashes = {j["id"]: digest(prompt_bytes(j, cases[j["case_id"]])) for j in jobs}
+    if manifest.get("prompt_sha256") != expected_hashes:
+        raise ValueError("Prompt manifest mismatch; prepare a new run")
     records = []
     sessions = Counter()
     for j in jobs:
-        p = run / "responses" / (j["id"]+".txt")
-        q = run / "reviews" / (j["id"]+".json")
-        response = p.read_bytes().decode("utf-8") if p.is_file() else None
-        review = load(q) if q.is_file() else None
-        record = dict(j, **assess(cases[j["case_id"]], response, review))
-        if record["status"] == "PASS":
-            sessions[review["session_id"]] += 1
-        records.append(record)
+        key = j["id"]
+        p = run / "responses" / (key+".txt")
+        q = run / "reviews" / (key+".json")
+        prompt = run / "prompts" / (key+".txt")
+        session = None
+        try:
+            review = load(q) if q.exists() else None
+            if isinstance(review, dict) and isinstance(review.get("session_id"), str):
+                session = review["session_id"].strip() or None
+            if session:
+                sessions[session] += 1
+            if not prompt.is_file() or digest(prompt.read_bytes()) != expected_hashes[key]:
+                outcome = {"status": "BLOCKED", "reason": "Missing or modified prompt"}
+            else:
+                response = p.read_bytes().decode("utf-8") if p.exists() else None
+                if response is None and review is not None:
+                    outcome = {"status": "BLOCKED", "reason": "Review without raw response"}
+                else:
+                    outcome = assess(cases[j["case_id"]], response, review)
+        except (OSError, UnicodeError, ValueError, TypeError) as exc:
+            outcome = {"status": "BLOCKED", "reason": "Invalid local evidence: " + type(exc).__name__}
+        records.append(dict(j, **outcome, session_id=session))
     for record in records:
-        if record["status"] == "PASS" and sessions[record["review"]["session_id"]] > 1:
-            record.update(status="BLOCKED", reason="Session reused")
+        if record["session_id"] and sessions[record["session_id"]] > 1:
+            record["session_reused"] = True
+            if record["status"] != "FAIL":
+                record.update(status="BLOCKED", reason="Session reused")
     counts = Counter(r["status"] for r in records)
     metadata = manifest["metadata"]
+    if not isinstance(metadata, dict):
+        raise ValueError("Invalid metadata")
     required = ("skill_version","skill_source_sha","eval_source_sha","release_id",
                 "package_sha256","client","model","date")
     complete = all(isinstance(metadata.get(k),str) and metadata[k].strip()
@@ -142,10 +189,13 @@ def report(run):
     complete = complete and all(re.fullmatch(r"[0-9a-f]{40}", metadata[k]) for k in
                                  ("skill_source_sha","eval_source_sha")) and bool(
                                      re.fullmatch(r"[0-9a-f]{64}", metadata["package_sha256"]))
+    kind = metadata.get("run_kind")
+    all_pass = complete and counts["PASS"] == len(jobs)
     return {"metadata": metadata, "suite_sha256": hashes, "records": records,
+            "fixture_gate": ("GO" if all_pass else "NO-GO") if kind == "synthetic" else None,
             "summary": {k: counts[k] for k in STATUSES},
             "metadata_complete": complete,
-            "gate": "GO" if complete and counts["PASS"] == len(jobs) else "NO-GO"}
+            "gate": "GO" if kind == "functional" and all_pass else "NO-GO"}
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
@@ -165,7 +215,7 @@ def main():
         print(f"Prepared {prepare(args.out, load(args.metadata))} prompts")
     else:
         result = report(args.run)
-        write(args.out, result)
+        write(external_path(args.out), result)
         print(json.dumps({"summary":result["summary"],"gate":result["gate"]}))
         return 0 if result["gate"] == "GO" else 2
     return 0

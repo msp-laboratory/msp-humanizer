@@ -59,6 +59,74 @@ class RunnerTests(unittest.TestCase):
             with self.assertRaises(FileExistsError):
                 runner.prepare(out,{})
 
+    def test_number_boundaries(self):
+        for text in ("1190", "2119", "119.5", "1 119", "119,2"):
+            self.assertFalse(runner.literal_present("119", text), text)
+        self.assertTrue(runner.literal_present("119", "Выполнено 119 проверок."))
+
+    def test_empty_response(self):
+        self.assertEqual(runner.assess({}, " ", None)["status"], "BLOCKED")
+
+    def test_null_resolution(self):
+        r=self.review("text")
+        r["literal_resolution"]=None
+        self.assertEqual(runner.assess({"protected_literals":["123"]},"text",r)["status"],"BLOCKED")
+
+    def test_corrupt_evidence_and_prompt(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            out=Path(tmp)/"run"
+            runner.prepare(out,{})
+            (out/"responses"/"E02-1.txt").write_bytes(b"\xff")
+            (out/"reviews"/"E03-1.json").write_text("{",encoding="utf-8")
+            (out/"prompts"/"E04-1.txt").write_text("changed",encoding="utf-8")
+            result=runner.report(out)
+            self.assertEqual(result["summary"]["BLOCKED"],3)
+            self.assertEqual(result["summary"]["NOT RUN"],77)
+
+    def test_session_reused_with_failure(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            out=Path(tmp)/"run"
+            runner.prepare(out,{})
+            for key in ("E02-1","E03-1"):
+                (out/"responses"/(key+".txt")).write_text("text",encoding="utf-8")
+                r=self.review("text")
+                if key=="E03-1":
+                    r["semantic"]="FAIL"
+                runner.write(out/"reviews"/(key+".json"),r)
+            result=runner.report(out)
+            self.assertEqual(result["summary"]["BLOCKED"],1)
+            self.assertEqual(result["summary"]["FAIL"],1)
+
+    def test_fixture_full_gate(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            out=Path(tmp)/"run"
+            metadata=dict(skill_version="0.1.0",skill_source_sha="a"*40,
+                eval_source_sha="b"*40,release_id="fixture",package_sha256="c"*64,
+                client="fixture",model="fixture",date="2026-12-07",run_kind="synthetic")
+            runner.prepare(out,metadata)
+            cases,_=runner.suite()
+            jobs,_=runner.plan()
+            for j in jobs:
+                key=j["id"]
+                response=" ".join(cases[j["case_id"]].get("protected_literals",[])) or "fixture"
+                (out/"responses"/(key+".txt")).write_bytes(response.encode("utf-8"))
+                r=self.review(response)
+                r["session_id"]=key
+                r["literal_resolution"]="synthetic fixture only"
+                runner.write(out/"reviews"/(key+".json"),r)
+            result=runner.report(out)
+            self.assertEqual(result["summary"]["PASS"],80)
+            self.assertEqual(result["fixture_gate"],"GO")
+            self.assertEqual(result["gate"],"NO-GO")
+            (out/"responses"/"E02-1.txt").write_text("modified",encoding="utf-8")
+            result=runner.report(out)
+            self.assertEqual(result["fixture_gate"],"NO-GO")
+            self.assertEqual(result["summary"]["BLOCKED"],1)
+
+    def test_local_repository_path_rejected(self):
+        with self.assertRaises(ValueError):
+            runner.external_path(runner.ROOT/"local-run")
+
     def test_duplicate_sessions(self):
         with tempfile.TemporaryDirectory() as tmp:
             out=Path(tmp)/"run"
