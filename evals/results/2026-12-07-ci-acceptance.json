@@ -1,0 +1,199 @@
+{
+  "date": "2026-12-07",
+  "revision": "28f6c0f9fe65b6a0433ecf2a79d509d697d6da05",
+  "workflow_run": 47752618598,
+  "workflow_url": "https://github.com/msp-laboratory/msp-humanizer/actions/runs/47752618598",
+  "technical_status": "PASS",
+  "functional_status": "NOT RUN",
+  "tests": {
+    "passed": 114,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "synthetic_captures": 1440,
+  "actual_model_calls": 0,
+  "canonical_suite_hashes_equal": true,
+  "package_zip_hashes_equal_across_os": false,
+  "package_reproducibility_scope": "Each OS; exact canonical member bytes verified. Windows ZIP compressed bytes differ; compressor/metadata cause unverified. Cross-OS compressed byte equality not a requirement.",
+  "jobs": [
+    {
+      "job_id": 146408703028,
+      "report": {
+        "revision": "28f6c0f9fe65b6a0433ecf2a79d509d697d6da05",
+        "os": "Windows-2025Server-10.0.26100-SP0",
+        "python": "3.13.17",
+        "technical_status": "PASS",
+        "functional_status": "NOT RUN",
+        "actual_model_calls": 0,
+        "suite": {
+          "cases": 68,
+          "attempts": 80,
+          "sha256": {
+            "cases.json": "66b917033c8f924f759c97e345306ba37e9bb6ac3747a6f379134cb07b954687",
+            "regression.json": "632091123e451ade1c84a620dbead045dba6b9f3eecb5a0db50a3165ee2b0d74",
+            "profile-mode.json": "9c11cb3a8777c87ab041ceda94877d01d6a44a5f148a6fac79ab9b0ae9f44071"
+          }
+        },
+        "checkout_bytes": {
+          "status": "PASS",
+          "files": 8
+        },
+        "tests": {
+          "run": 38,
+          "passed": 38,
+          "failures": 0,
+          "errors": 0,
+          "skipped": [],
+          "expected_failures": 0,
+          "unexpected_successes": 0
+        },
+        "packages": {
+          "build_package.py": {
+            "status": "PASS",
+            "sha256": "5415367cb79881ac804e7a31a56c691474591ce1fe5747d9b35b3d80f5f4ace8",
+            "members": 3
+          },
+          "build_plugin.py": {
+            "status": "PASS",
+            "sha256": "ebc21d457e11fdebe333e2a0a5f5f8429deddc61cc70baeacffb596a464fe438",
+            "members": 5
+          }
+        }
+      },
+      "duration_seconds": 15.051,
+      "synthetic_captures": 480,
+      "warnings": [],
+      "errors": [],
+      "symlink_rejection_simulated": false
+    },
+    {
+      "job_id": 146408703314,
+      "report": {
+        "revision": "28f6c0f9fe65b6a0433ecf2a79d509d697d6da05",
+        "os": "macOS-15.8.2-arm64-arm-64bit-Mach-O",
+        "python": "3.13.17",
+        "technical_status": "PASS",
+        "functional_status": "NOT RUN",
+        "actual_model_calls": 0,
+        "suite": {
+          "cases": 68,
+          "attempts": 80,
+          "sha256": {
+            "cases.json": "66b917033c8f924f759c97e345306ba37e9bb6ac3747a6f379134cb07b954687",
+            "regression.json": "632091123e451ade1c84a620dbead045dba6b9f3eecb5a0db50a3165ee2b0d74",
+            "profile-mode.json": "9c11cb3a8777c87ab041ceda94877d01d6a44a5f148a6fac79ab9b0ae9f44071"
+          }
+        },
+        "checkout_bytes": {
+          "status": "PASS",
+          "files": 8
+        },
+        "tests": {
+          "run": 38,
+          "passed": 38,
+          "failures": 0,
+          "errors": 0,
+          "skipped": [],
+          "expected_failures": 0,
+          "unexpected_successes": 0
+        },
+        "packages": {
+          "build_package.py": {
+            "status": "PASS",
+            "sha256": "15df62561adf525fa7d17b15deef0480ce08299e414e034502191bb3042e0be5",
+            "members": 3
+          },
+          "build_plugin.py": {
+            "status": "PASS",
+            "sha256": "1ead0bd79c4968c869bfbed0b5c687aebbbe01a7085424017077a24862a5c233",
+            "members": 5
+          }
+        }
+      },
+      "duration_seconds": 3.972,
+      "synthetic_captures": 480,
+      "warnings": [],
+      "errors": [],
+      "symlink_rejection_simulated": false
+    },
+    {
+      "job_id": 146408703338,
+      "report": {
+        "revision": "28f6c0f9fe65b6a0433ecf2a79d509d697d6da05",
+        "os": "Linux-7.0.0-1020-azure-x86_64-with-glibc2.39",
+        "python": "3.13.18",
+        "technical_status": "PASS",
+        "functional_status": "NOT RUN",
+        "actual_model_calls": 0,
+        "suite": {
+          "cases": 68,
+          "attempts": 80,
+          "sha256": {
+            "cases.json": "66b917033c8f924f759c97e345306ba37e9bb6ac3747a6f379134cb07b954687",
+            "regression.json": "632091123e451ade1c84a620dbead045dba6b9f3eecb5a0db50a3165ee2b0d74",
+            "profile-mode.json": "9c11cb3a8777c87ab041ceda94877d01d6a44a5f148a6fac79ab9b0ae9f44071"
+          }
+        },
+        "checkout_bytes": {
+          "status": "PASS",
+          "files": 8
+        },
+        "tests": {
+          "run": 38,
+          "passed": 38,
+          "failures": 0,
+          "errors": 0,
+          "skipped": [],
+          "expected_failures": 0,
+          "unexpected_successes": 0
+        },
+        "packages": {
+          "build_package.py": {
+            "status": "PASS",
+            "sha256": "15df62561adf525fa7d17b15deef0480ce08299e414e034502191bb3042e0be5",
+            "members": 3
+          },
+          "build_plugin.py": {
+            "status": "PASS",
+            "sha256": "1ead0bd79c4968c869bfbed0b5c687aebbbe01a7085424017077a24862a5c233",
+            "members": 5
+          }
+        }
+      },
+      "duration_seconds": 5.034,
+      "synthetic_captures": 480,
+      "warnings": [],
+      "errors": [],
+      "symlink_rejection_simulated": false
+    }
+  ],
+  "artifacts": [
+    {
+      "id": 16030717217,
+      "name": "technical-ubuntu-24.04",
+      "digest": "sha256:1ad4c314b7f6c4127431ca6641bd72e0880a0ca11d4acb23dff0dffc76b064ca",
+      "head_sha": "28f6c0f9fe65b6a0433ecf2a79d509d697d6da05",
+      "expires_at": "2026-12-14T04:55:48Z"
+    },
+    {
+      "id": 16030258980,
+      "name": "technical-windows-2025",
+      "digest": "sha256:5cafd70193b07cdbd4c55d94e3120a3f0c72f94f7be03780c701fda1a39fc02f",
+      "head_sha": "28f6c0f9fe65b6a0433ecf2a79d509d697d6da05",
+      "expires_at": "2026-12-14T04:56:09Z"
+    },
+    {
+      "id": 16029464806,
+      "name": "technical-macos-15",
+      "digest": "sha256:64101f8da7d92f1d39ec9feda7254e545ef9a83cd7e223cb63fa0da700549f90",
+      "head_sha": "28f6c0f9fe65b6a0433ecf2a79d509d697d6da05",
+      "expires_at": "2026-12-14T04:55:45Z"
+    }
+  ],
+  "limitations": [
+    "Synthetic subprocess and transport tests, not actual target client invocation.",
+    "Windows child process timeout handling does not certify termination of arbitrary descendant processes.",
+    "Functional skill invocation and editorial quality remain NOT RUN."
+  ]
+}
