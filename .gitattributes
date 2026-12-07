@@ -1,0 +1,8 @@
+# Canonical text bytes on all platforms; no renormalization of historical blobs.
+*.py text eol=lf
+*.json text eol=lf
+*.md text eol=lf
+*.yml text eol=lf
+*.yaml text eol=lf
+.gitattributes text eol=lf
+.gitignore text eol=lf

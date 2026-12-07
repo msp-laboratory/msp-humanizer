@@ -77,11 +77,24 @@ def prepare(base, client):
 
 
 def invoke(run, client, executable, key="E02-1", timeout=5):
-    with patch.object(execute.shutil, "which", return_value=str(executable) if executable else None):
+    # Use the real Python interpreter as the executable on every OS. Inject
+    # only the synthetic script path at the subprocess boundary; retain the
+    # production argv, stdin, timeout and log handling.
+    real_run = execute.subprocess.run
+    real_popen = execute.subprocess.Popen
+    def prefix(argv):
+        return [sys.executable, str(executable), *argv[1:]]
+    def fixture_run(argv, *args, **kwargs):
+        # subprocess.run internally calls Popen; the latter owns the prefix.
+        return real_run(argv, *args, **kwargs)
+    def fixture_popen(argv, *args, **kwargs):
+        return real_popen(prefix(argv), *args, **kwargs)
+    with patch.object(execute.shutil, "which", return_value=sys.executable if executable else None), \
+         patch.object(execute.subprocess, "Popen", side_effect=fixture_popen), \
+         patch.object(execute.subprocess, "run", side_effect=fixture_run):
         return execute.execute(run, key, client, "fixture-model", runner.ROOT.parent, timeout, True)
 
 
-@unittest.skipUnless(os.name == "posix", "Executable fixture requires POSIX; Windows acceptance separate")
 class ExecutionTests(unittest.TestCase):
     def test_six_cli_capture_and_report(self):
         for client in execute.CLIENTS:
@@ -175,9 +188,23 @@ class ExecutionTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             base = Path(tmp)
             out = prepare(base, "codex")
-            (out / "captures").symlink_to(base, target_is_directory=True)
-            with self.assertRaises(ValueError):
-                invoke(out, "codex", None)
+            capture = out / "captures"
+            try:
+                capture.symlink_to(base, target_is_directory=True)
+            except OSError as exc:
+                # Windows runners may deny symlink creation. Exercise the
+                # same rejection branch without requesting extra privileges.
+                if os.name != "nt" or getattr(exc, "winerror", None) not in (5, 1314):
+                    raise
+                original = Path.is_symlink
+                with patch.object(Path, "is_symlink", autospec=True,
+                                  side_effect=lambda p: p == capture or original(p)):
+                    with self.assertRaises(ValueError):
+                        invoke(out, "codex", None)
+                print("Windows symlink privilege unavailable: rejection branch simulated", flush=True)
+            else:
+                with self.assertRaises(ValueError):
+                    invoke(out, "codex", None)
 
 
 class ProtocolTests(unittest.TestCase):

@@ -74,6 +74,17 @@ def main():
         check(len(cases) == 68 and len(jobs) == 80, "Suite count mismatch")
         check(len({j["id"] for j in jobs}) == 80, "Duplicate jobs")
         report["suite"] = {"cases": len(cases), "attempts": len(jobs), "sha256": hashes}
+        # Compare checkout bytes with Git objects (not platform-normalized text).
+        # When running from an unpacked source archive, Git provenance is absent.
+        if (ROOT / ".git").exists():
+            canonical = list(SKILL) + ["plugin.json", ".codex-plugin/plugin.json"] + [
+                "evals/" + name for name in runner.SETS]
+            for rel in canonical:
+                raw = subprocess.check_output(["git", "show", "HEAD:" + rel], cwd=ROOT, timeout=30)
+                check((ROOT / rel).read_bytes() == raw, "Checkout byte mismatch: " + rel)
+            report["checkout_bytes"] = {"status": "PASS", "files": len(canonical)}
+        else:
+            report["checkout_bytes"] = {"status": "NOT RUN", "reason": "Git checkout unavailable"}
         suite = unittest.defaultTestLoader.discover(str(ROOT / "evals" / "tests"))
         stream = io.StringIO()
         result = unittest.TextTestRunner(stream=stream, verbosity=2).run(suite)
@@ -87,20 +98,16 @@ def main():
         check(result.wasSuccessful(), "Unit test failures")
         check(result.testsRun >= 38, "Unexpected test count")
         check(not result.expectedFailures and not result.unexpectedSuccesses, "Unexpected expected-failure results")
-        if os.name == "posix":
-            check(not result.skipped, "Unexpected POSIX skips")
-        else:
-            check(all("test_execution.ExecutionTests." in str(t) or "(test_execution.ExecutionTests." in str(t)
-                      for t, _ in result.skipped), "Unexpected Windows skips")
+        check(not result.skipped, "Unexpected test skips on any OS")
         report["packages"] = build_twice()
-        report["technical_status"] = "PARTIAL" if result.skipped else "PASS"
+        report["technical_status"] = "PASS"
     except Exception as exc:
         report["error"] = str(exc)
     with args.output.open("x", encoding="utf-8") as file:
         json.dump(report, file, ensure_ascii=False, indent=2)
         file.write("\n")
     print(json.dumps(report, ensure_ascii=False))
-    return 0 if report["technical_status"] in ("PASS", "PARTIAL") else 1
+    return 0 if report["technical_status"] == "PASS" else 1
 
 if __name__ == "__main__":
     raise SystemExit(main())
