@@ -31,5 +31,6 @@
     "NOT RUN": 0
   },
   "note": "Шаблон: records заполняется фактическими записями. record_schema — пример полей, не результат. Суммы относятся только к records.",
-  "run_kind": null
+  "run_kind": null,
+  "execution_mode": null
 }

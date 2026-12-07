@@ -1,0 +1,75 @@
+{
+  "revision": "98500b4dfb0f3681f0c1fe10aa3bd226827cc8ce",
+  "python": "3.13.5 (main, Jul 15 2026, 20:25:40) [GCC 14.2.0]",
+  "unit_tests": {
+    "passed": 16,
+    "failed": 0,
+    "duration_seconds": 0.139
+  },
+  "technical_checks": [
+    {
+      "check": "reproducibility",
+      "status": "PASS",
+      "detail": "80 byte-identical prompts"
+    },
+    {
+      "check": "empty",
+      "status": "PASS",
+      "detail": {
+        "PASS": 0,
+        "FAIL": 0,
+        "BLOCKED": 0,
+        "SKIPPED": 0,
+        "NOT RUN": 80
+      }
+    },
+    {
+      "check": "synthetic full",
+      "status": "PASS",
+      "detail": {
+        "summary": {
+          "PASS": 80,
+          "FAIL": 0,
+          "BLOCKED": 0,
+          "SKIPPED": 0,
+          "NOT RUN": 0
+        },
+        "fixture_gate": "GO",
+        "gate": "NO-GO"
+      }
+    },
+    {
+      "check": "negative",
+      "status": "PASS",
+      "detail": {
+        "PASS": 76,
+        "FAIL": 1,
+        "BLOCKED": 3,
+        "SKIPPED": 0,
+        "NOT RUN": 0
+      }
+    },
+    {
+      "check": "no overwrite",
+      "status": "PASS",
+      "detail": "existing run rejected"
+    },
+    {
+      "check": "repository protection",
+      "status": "PASS",
+      "detail": "repository report rejected"
+    },
+    {
+      "check": "functional gate branch simulation",
+      "status": "PASS",
+      "detail": "simulated 80 PASS; not functional evidence"
+    },
+    {
+      "check": "missing metadata",
+      "status": "PASS",
+      "detail": "simulated 80 PASS, incomplete metadata"
+    }
+  ],
+  "functional_trials": "NOT RUN",
+  "limitations": "Simulated gate evidence is not actual model evidence. Linux only; no external clients."
+}

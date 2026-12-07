@@ -1,0 +1,165 @@
+{
+  "date": "2026-12-07",
+  "base_revision": "60a7599e2ebedc8140eeb65417dcae2dc4aa26ac",
+  "environment": {
+    "os": "Linux",
+    "python": "3.13.5"
+  },
+  "technical_status": "PASS",
+  "baseline": {
+    "unit_tests": 23,
+    "passed": 23,
+    "failed": 0,
+    "duration_seconds": 0.092,
+    "scope": "baseline with verified canonical skill files"
+  },
+  "updated": {
+    "unit_tests": 38,
+    "passed": 38,
+    "failed": 0,
+    "skipped": 0,
+    "duration_seconds": 24.063,
+    "scope": "16 Runner tests, 7 original adapter tests, 14 additional protocol/subprocess tests, 1 volume test"
+  },
+  "synthetic_subprocess": {
+    "clients": 6,
+    "scope": "real local child processes running deterministic Python fixtures, not target clients",
+    "status": "PASS"
+  },
+  "synthetic_volume": {
+    "attempts": 480,
+    "transport": "mocked version and launch; real staging, receipt creation, response import and Runner report",
+    "per_client": {
+      "codex": {
+        "captured": 80,
+        "distinct_fixture_sessions": 80,
+        "summary": {
+          "PASS": 0,
+          "FAIL": 0,
+          "BLOCKED": 80,
+          "SKIPPED": 0,
+          "NOT RUN": 0
+        },
+        "gate": "NO-GO",
+        "status": "PASS"
+      },
+      "claude-code": {
+        "captured": 80,
+        "distinct_fixture_sessions": 80,
+        "summary": {
+          "PASS": 0,
+          "FAIL": 0,
+          "BLOCKED": 80,
+          "SKIPPED": 0,
+          "NOT RUN": 0
+        },
+        "gate": "NO-GO",
+        "status": "PASS"
+      },
+      "gemini-cli": {
+        "captured": 80,
+        "distinct_fixture_sessions": 80,
+        "summary": {
+          "PASS": 0,
+          "FAIL": 0,
+          "BLOCKED": 80,
+          "SKIPPED": 0,
+          "NOT RUN": 0
+        },
+        "gate": "NO-GO",
+        "status": "PASS"
+      },
+      "opencode": {
+        "captured": 80,
+        "distinct_fixture_sessions": 80,
+        "summary": {
+          "PASS": 0,
+          "FAIL": 0,
+          "BLOCKED": 80,
+          "SKIPPED": 0,
+          "NOT RUN": 0
+        },
+        "gate": "NO-GO",
+        "status": "PASS"
+      },
+      "github-copilot": {
+        "captured": 80,
+        "distinct_fixture_sessions": 80,
+        "summary": {
+          "PASS": 0,
+          "FAIL": 0,
+          "BLOCKED": 80,
+          "SKIPPED": 0,
+          "NOT RUN": 0
+        },
+        "gate": "NO-GO",
+        "status": "PASS"
+      },
+      "cursor": {
+        "captured": 80,
+        "distinct_fixture_sessions": 80,
+        "summary": {
+          "PASS": 0,
+          "FAIL": 0,
+          "BLOCKED": 80,
+          "SKIPPED": 0,
+          "NOT RUN": 0
+        },
+        "gate": "NO-GO",
+        "status": "PASS"
+      }
+    }
+  },
+  "negative_checks": [
+    "missing executable",
+    "nonzero exit",
+    "malformed JSONL",
+    "timeout",
+    "staged skill mutation",
+    "tampered events/stderr/receipt/response",
+    "review session mismatch",
+    "missing receipt",
+    "repeat refusal",
+    "prompt integrity",
+    "isolation confirmation",
+    "symlink capture directory",
+    "Gemini warning",
+    "OpenCode missing terminal",
+    "Copilot missing session",
+    "Cursor error",
+    "OpenCode version-specific permissions"
+  ],
+  "tested_git_blob_sha1": {
+    "evals/runner.py": "1ce470f5dd78d58a651af5451d9bb0620af959be",
+    "evals/adapters/execute.py": "34071dcf136c4eec8a2467ad9976b35d810b0619",
+    "evals/adapters/profiles.py": "467ac26a5ea010aa4468d1638ddab1200b725d82",
+    "evals/tests/test_execution.py": "8ec63636e18b0c8519e157d0496f0b4e8adf7f52",
+    "evals/tests/test_volume.py": "2bf14c6b32faf2036ae3abc644ce39bfe8aa81b3",
+    "evals/tests/test_adapters.py": "498499c7bb00f54526a89377332f799d1219ca00",
+    "evals/tests/test_runner.py": "bd2a8f75a4998d388d6e9379406d9eaf15597bb4",
+    "evals/cases.json": "03e8f35e1dba969e66dacb6b4e14bb49c0596d60",
+    "evals/regression.json": "a8d414a854f6e1dd65b416c719dd6a01dd92ab6a",
+    "evals/profile-mode.json": "bb2339d9a3224dea5cc5f30d8abe1ae4b632016c",
+    "SKILL.md": "5bd23c615d8fdb446a9f6a6b5b88a74702a0a39a",
+    "references/rules.md": "415c8d823625676d981d233ea132fc119d697fbb",
+    "references/profiles.md": "e37141c757253f2b626d3738da0d301f14647fb7"
+  },
+  "target_cli_presence": {
+    "codex": false,
+    "claude-code": false,
+    "gemini-cli": false,
+    "opencode": false,
+    "github-copilot": false,
+    "cursor": false
+  },
+  "actual_cli_calls": 0,
+  "actual_model_calls": 0,
+  "functional_acceptance": "NOT RUN",
+  "limitations": [
+    "No real CLI client was installed in the execution environment; actual client integration, version compatibility and authentication remain BLOCKED.",
+    "Candidate parsers accept explicit event shapes; other versions may be blocked. Mock fixtures do not establish provider compatibility.",
+    "CLI flags are not an OS security boundary; independently verify permissions and use an isolated account or VM. Windows/macOS not tested.",
+    "No actual skill activation, action history or model behavior certified. Human review is required. No functional PASS generated.",
+    "The test report binds tested source bytes by Git blob SHA; it is not a cryptographic attestation of independent review."
+  ]
+}

@@ -137,9 +137,56 @@ def assess(case, response, review):
         status = "PASS"
     return dict(result, status=status, review=review)
 
+def capture_evidence(run, key, manifest, manifest_hash, prompt_hash, response, review):
+    capture = run / "captures" / key
+    required = manifest["metadata"].get("execution_mode") == "cli"
+    if not capture.exists():
+        if required and (response is not None or review is not None):
+            return None, "Missing CLI receipt"
+        return None, None
+    if capture.is_symlink() or not capture.is_dir() or (run / "captures").is_symlink():
+        return None, "Invalid capture directory"
+    path = capture / "receipt.json"
+    if not path.is_file() or path.is_symlink():
+        return None, "Missing CLI receipt"
+    receipt = load(path)
+    if not isinstance(receipt, dict):
+        return None, "Invalid CLI receipt"
+    expected = {"schema":1, "attempt":key, "manifest_sha256":manifest_hash,
+                "prompt_sha256":prompt_hash, "client":manifest["metadata"].get("client"),
+                "model":manifest["metadata"].get("model")}
+    if any(receipt.get(k) != v for k,v in expected.items()):
+        return None, "CLI receipt does not match run"
+    if receipt.get("status") != "CAPTURED" or receipt.get("exit_code") != 0:
+        return None, "CLI capture blocked: " + str(receipt.get("reason", "Incomplete capture"))
+    if not isinstance(receipt.get("client_version"), str) or not receipt["client_version"].strip():
+        return None, "CLI version unavailable"
+    if response is None or receipt.get("response_sha256") != digest(response.encode("utf-8")):
+        return None, "CLI response hash mismatch"
+    for name, field in (("events.jsonl", "events_sha256"), ("stderr.txt", "stderr_sha256")):
+        evidence = capture / name
+        if evidence.is_symlink() or not evidence.is_file() or evidence.stat().st_size > 32*1024*1024 or digest(evidence.read_bytes()) != receipt.get(field):
+            return None, "CLI log hash mismatch"
+    for name, field in (("execute.py", "adapter_sha256"), ("profiles.py", "profiles_sha256")):
+        if digest((ROOT / "adapters" / name).read_bytes()) != receipt.get(field):
+            return None, "CLI adapter revision mismatch"
+    skills = ("SKILL.md", "references/rules.md", "references/profiles.md")
+    if receipt.get("skill_sha256") != {p:digest((ROOT.parent / p).read_bytes()) for p in skills}:
+        return None, "CLI skill revision mismatch"
+    session = receipt.get("session_id")
+    if not isinstance(session, str) or not session.strip():
+        return None, "CLI session unavailable"
+    if isinstance(review, dict) and review.get("session_id") != session:
+        return session, "Review session does not match CLI receipt"
+    return session, None
+
+
 def report(run):
     run = external_path(run)
-    manifest = load(run / "manifest.json")
+    manifest_path = run / "manifest.json"
+    manifest_data = manifest_path.read_bytes()
+    manifest_hash = digest(manifest_data)
+    manifest = json.loads(manifest_data)
     jobs, hashes = plan()
     if (manifest["suite_sha256"] != hashes or manifest["jobs"] != jobs or
             manifest["runner_sha256"] != digest(Path(__file__).read_bytes())):
@@ -160,18 +207,23 @@ def report(run):
             review = load(q) if q.exists() else None
             if isinstance(review, dict) and isinstance(review.get("session_id"), str):
                 session = review["session_id"].strip() or None
-            if session:
-                sessions[session] += 1
             if not prompt.is_file() or digest(prompt.read_bytes()) != expected_hashes[key]:
                 outcome = {"status": "BLOCKED", "reason": "Missing or modified prompt"}
             else:
                 response = p.read_bytes().decode("utf-8") if p.exists() else None
-                if response is None and review is not None:
+                captured_session, capture_error = capture_evidence(run, key, manifest, manifest_hash, expected_hashes[key], response, review)
+                if captured_session:
+                    session = captured_session
+                if capture_error:
+                    outcome = {"status": "BLOCKED", "reason": capture_error}
+                elif response is None and review is not None:
                     outcome = {"status": "BLOCKED", "reason": "Review without raw response"}
                 else:
                     outcome = assess(cases[j["case_id"]], response, review)
         except (OSError, UnicodeError, ValueError, TypeError) as exc:
             outcome = {"status": "BLOCKED", "reason": "Invalid local evidence: " + type(exc).__name__}
+        if session:
+            sessions[session] += 1
         records.append(dict(j, **outcome, session_id=session))
     for record in records:
         if record["session_id"] and sessions[record["session_id"]] > 1:
@@ -190,6 +242,8 @@ def report(run):
                                  ("skill_source_sha","eval_source_sha")) and bool(
                                      re.fullmatch(r"[0-9a-f]{64}", metadata["package_sha256"]))
     kind = metadata.get("run_kind")
+    if kind == "functional":
+        complete = complete and metadata.get("execution_mode") in ("manual", "cli")
     all_pass = complete and counts["PASS"] == len(jobs)
     return {"metadata": metadata, "suite_sha256": hashes, "records": records,
             "fixture_gate": ("GO" if all_pass else "NO-GO") if kind == "synthetic" else None,
