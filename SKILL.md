@@ -2,7 +2,7 @@
 name: msp-humanizer
 description: Edit Russian prose for clarity, accuracy, natural style and genre fit. Use for explicit requests to edit, simplify, humanize, audit or polish existing prose, including editorial, technical, official, analytical and UX texts. Do not use for code, translation or authorship detection.
 metadata:
-  version: '0.1.0'
+  version: '1.0.0-dev'
 ---
 # MSP Humanizer
 
