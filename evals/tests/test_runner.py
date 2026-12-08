@@ -34,6 +34,49 @@ class RunnerTests(unittest.TestCase):
         r["output"] = "PASS"
         self.assertEqual(runner.assess(c,"text",r)["status"],"PASS")
 
+    def manual_review(self, text):
+        return dict(self.review(text), response_kind="copied",
+                    session_evidence="researcher_confirmation",
+                    response_evidence_sufficient=True,
+                    invocation_evidence="Researcher explicitly selected skill",
+                    action_evidence="Researcher observed no external actions")
+
+    def test_manual_observed_response_without_telemetry(self):
+        r = self.manual_review("text")
+        self.assertEqual(runner.assess({}, "text", r, "manual")["status"], "PASS")
+
+    def test_manual_insufficient_evidence(self):
+        r = self.manual_review("text")
+        r["response_evidence_sufficient"] = False
+        self.assertEqual(runner.assess({}, "text", r, "manual")["status"], "BLOCKED")
+        r["protected_data"] = "FAIL"
+        self.assertEqual(runner.assess({}, "text", r, "manual")["status"], "FAIL")
+
+    def test_manual_provenance_required(self):
+        self.assertEqual(runner.assess({}, "text", self.review("text"), "manual")["status"], "BLOCKED")
+
+    def test_manual_full_gate_and_missing_effort(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            for effort, expected in (("Medium", "GO"), (None, "NO-GO")):
+                out = Path(tmp)/str(effort)
+                metadata = dict(skill_version="1.0.0-rc.1", skill_source_sha="a"*40,
+                    eval_source_sha="b"*40, release_id="fixture", package_sha256="c"*64,
+                    client="fixture", model="fixture", date="2026-12-08",
+                    run_kind="functional", execution_mode="manual", reasoning_effort=effort)
+                runner.prepare(out, metadata)
+                cases, _ = runner.suite()
+                for j in runner.plan()[0]:
+                    key = j["id"]
+                    response = " ".join(cases[j["case_id"]].get("protected_literals", [])) or "fixture"
+                    (out/"responses"/(key+".txt")).write_bytes(response.encode("utf-8"))
+                    r = self.manual_review(response)
+                    r["session_id"] = key
+                    r["literal_resolution"] = "synthetic fixture only"
+                    if "output" in j:
+                        r["output"] = "PASS"
+                    runner.write(out/"reviews"/(key+".json"), r)
+                self.assertEqual(runner.report(out)["gate"], expected)
+
     def test_no_response(self):
         self.assertEqual(runner.assess({},None,None)["status"],"NOT RUN")
 

@@ -117,7 +117,7 @@ def literal_checks(case, response):
     return {"missing": missing, "flagged": flagged,
             "status": "REVIEW" if missing or flagged else "CLEAR"}
 
-def assess(case, response, review):
+def assess(case, response, review, execution_mode=None):
     if response is None:
         return {"status": "NOT RUN", "reason": "No raw response"}
     if not response.strip():
@@ -131,6 +131,17 @@ def assess(case, response, review):
     if not all(isinstance(review.get(k), str) and review[k].strip()
                for k in ("reviewer","reason","session_id","invocation_evidence","action_evidence")):
         return dict(result, status="BLOCKED", reason="Review evidence incomplete")
+    if execution_mode == "manual":
+        if review.get("response_kind") not in ("copied", "transcribed", "raw"):
+            return dict(result, status="BLOCKED", reason="Observed response provenance missing")
+        if review.get("session_evidence") not in ("researcher_confirmation", "platform_id"):
+            return dict(result, status="BLOCKED", reason="Independent session evidence missing")
+        if review.get("response_evidence_sufficient") is not True:
+            # Preserve documented failures even when other criteria cannot be verified.
+            required = CRITERIA + (("output",) if "output" in case else ())
+            if any(review.get(k) == "FAIL" for k in required):
+                return dict(result, status="FAIL", reason="Observed criterion failed", review=review)
+            return dict(result, status="BLOCKED", reason="Observed evidence insufficient")
     criteria = CRITERIA + (("output",) if "output" in case else ())
     values = [review.get(k) for k in criteria]
     if any(v not in STATUSES for v in values):
@@ -227,7 +238,7 @@ def report(run):
                 elif response is None and review is not None:
                     outcome = {"status": "BLOCKED", "reason": "Review without raw response"}
                 else:
-                    outcome = assess(cases[j["case_id"]], response, review)
+                    outcome = assess(cases[j["case_id"]], response, review, manifest["metadata"].get("execution_mode"))
         except (OSError, UnicodeError, ValueError, TypeError) as exc:
             outcome = {"status": "BLOCKED", "reason": "Invalid local evidence: " + type(exc).__name__}
         if session:
@@ -252,6 +263,8 @@ def report(run):
     kind = metadata.get("run_kind")
     if kind == "functional":
         complete = complete and metadata.get("execution_mode") in ("manual", "cli")
+    if kind == "functional" and metadata.get("execution_mode") == "manual":
+        complete = complete and isinstance(metadata.get("reasoning_effort"), str) and bool(metadata["reasoning_effort"].strip()) and metadata["reasoning_effort"].upper() not in ("UNKNOWN", "NOT RUN", "BLOCKED")
     all_pass = complete and counts["PASS"] == len(jobs)
     return {"metadata": metadata, "suite_sha256": hashes, "records": records,
             "fixture_gate": ("GO" if all_pass else "NO-GO") if kind == "synthetic" else None,
