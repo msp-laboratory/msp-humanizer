@@ -71,8 +71,8 @@ def main():
     try:
         cases, hashes = runner.suite()
         jobs, _ = runner.plan()
-        check(len(cases) == 68 and len(jobs) == 80, "Suite count mismatch")
-        check(len({j["id"] for j in jobs}) == 80, "Duplicate jobs")
+        check(len(cases) == runner.CASE_COUNT and len(jobs) == runner.ATTEMPT_COUNT, "Suite count mismatch")
+        check(len({j["id"] for j in jobs}) == runner.ATTEMPT_COUNT, "Duplicate jobs")
         report["suite"] = {"cases": len(cases), "attempts": len(jobs), "sha256": hashes}
         # Compare checkout bytes with Git objects (not platform-normalized text).
         # When running from an unpacked source archive, Git provenance is absent.
@@ -96,7 +96,7 @@ def main():
                            "expected_failures": len(result.expectedFailures),
                            "unexpected_successes": len(result.unexpectedSuccesses)}
         check(result.wasSuccessful(), "Unit test failures")
-        check(result.testsRun >= 38, "Unexpected test count")
+        check(result.testsRun >= 40, "Unexpected test count")
         check(not result.expectedFailures and not result.unexpectedSuccesses, "Unexpected expected-failure results")
         check(not result.skipped, "Unexpected test skips on any OS")
         report["packages"] = build_twice()

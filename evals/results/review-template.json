@@ -10,5 +10,6 @@
   "actions": "NOT RUN",
   "invocation": "NOT RUN",
   "reason": null,
-  "literal_resolution": null
+  "literal_resolution": null,
+  "output": "NOT RUN"
 }
