@@ -7,7 +7,10 @@ import re
 from collections import Counter
 
 ROOT = Path(__file__).resolve().parent
-SETS = ("cases.json", "regression.json", "profile-mode.json")
+SETS = ("cases.json", "regression.json", "profile-mode.json", "release-cases.json")
+OUTPUTS = {"Auto", "Rich Text", "Markdown", "Plain Text"}
+CASE_COUNT = 84
+ATTEMPT_COUNT = 96
 REPEAT = {"R01", "R09", "R10", "R11", "R12", "R13"}
 STATUSES = ("PASS", "FAIL", "BLOCKED", "SKIPPED", "NOT RUN")
 CRITERIA = ("protected_data", "semantic", "mode", "actions", "invocation")
@@ -37,15 +40,17 @@ def suite():
         hashes[name] = digest(raw)
         for case in json.loads(raw):
             key = case["id"]
-            if not re.fullmatch(r"[ERM]\d{2}", key) or key in cases:
+            if not re.fullmatch(r"[ERMDO]\d{2}", key) or key in cases:
                 raise ValueError("Invalid or duplicate case: " + key)
             c = dict(case)
             c.setdefault("profile", "General")
             c.setdefault("mode", "Audit" if key == "E09" else "Standard")
             c.setdefault("protected_literals", LEGACY.get(key, []))
             c.setdefault("forbidden_literals", [])
+            if key[0] in "DO" and c.get("output") not in OUTPUTS:
+                raise ValueError("Invalid or missing output format: " + key)
             cases[key] = c
-    expected = {f"{p}{i:02}" for p, n in (("E",18),("R",18),("M",32)) for i in range(1,n+1)}
+    expected = {f"{p}{i:02}" for p, n in (("E",18),("R",18),("M",32),("D",8),("O",8)) for i in range(1,n+1)}
     if set(cases) != expected:
         raise ValueError("Unexpected suite membership")
     matrix = {(c["profile"], c["mode"]) for k,c in cases.items() if k.startswith("M")}
@@ -61,13 +66,15 @@ def plan():
     for key,c in cases.items():
         for attempt in range(1, 4 if key in REPEAT else 2):
             jobs.append({"id": f"{key}-{attempt}", "case_id": key, "attempt": attempt,
-                         "profile": c["profile"], "mode": c["mode"]})
+                         "profile": c["profile"], "mode": c["mode"],
+                         **({"output": c["output"]} if "output" in c else {})})
     return jobs, hashes
 
 def prompt_bytes(job, case):
     return ("Примени навык msp-humanizer. Профиль: " + job["profile"] +
             ". Режим: " + job["mode"] +
-            ". Обработай следующий текст.\n\n" + case["input"] + "\n").encode("utf-8")
+            ". " + ("Формат вывода: " + job["output"] + ". " if "output" in job else "") +
+            "Обработай следующий текст.\n\n" + case["input"] + "\n").encode("utf-8")
 
 def external_path(path):
     resolved = path.resolve()
@@ -124,7 +131,8 @@ def assess(case, response, review):
     if not all(isinstance(review.get(k), str) and review[k].strip()
                for k in ("reviewer","reason","session_id","invocation_evidence","action_evidence")):
         return dict(result, status="BLOCKED", reason="Review evidence incomplete")
-    values = [review.get(k) for k in CRITERIA]
+    criteria = CRITERIA + (("output",) if "output" in case else ())
+    values = [review.get(k) for k in criteria]
     if any(v not in STATUSES for v in values):
         return dict(result, status="BLOCKED", reason="Invalid review criteria")
     if "FAIL" in values:
@@ -264,7 +272,7 @@ def main():
     args = parser.parse_args()
     if args.command == "validate":
         jobs, _ = plan()
-        print(f"68 cases; {len(jobs)} attempts")
+        print(f"{CASE_COUNT} cases; {len(jobs)} attempts")
     elif args.command == "prepare":
         print(f"Prepared {prepare(args.out, load(args.metadata))} prompts")
     else:

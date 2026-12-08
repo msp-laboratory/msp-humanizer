@@ -9,9 +9,30 @@ import runner
 class RunnerTests(unittest.TestCase):
     def test_plan(self):
         jobs, _ = runner.plan()
-        self.assertEqual(len(jobs),80)
-        self.assertEqual(len({j["id"] for j in jobs}),80)
+        self.assertEqual(len(jobs),runner.ATTEMPT_COUNT)
+        self.assertEqual(len({j["id"] for j in jobs}),runner.ATTEMPT_COUNT)
         self.assertEqual(sum(j["attempt"]>1 for j in jobs),12)
+
+    def test_release_formats(self):
+        cases, _ = runner.suite()
+        jobs, _ = runner.plan()
+        self.assertEqual(len(cases), runner.CASE_COUNT)
+        self.assertEqual({c["output"] for k,c in cases.items() if k.startswith("O")}, runner.OUTPUTS)
+        job = next(j for j in jobs if j["case_id"] == "O03")
+        prompt = runner.prompt_bytes(job, cases["O03"]).decode("utf-8")
+        self.assertIn("Формат вывода: Markdown.", prompt)
+        self.assertNotIn(cases["O03"]["expect"], prompt)
+        old = next(j for j in jobs if j["case_id"] == "R01")
+        self.assertNotIn("Формат вывода:", runner.prompt_bytes(old, cases["R01"]).decode("utf-8"))
+
+    def test_output_review_required(self):
+        c = {"output":"Markdown"}
+        r = self.review("text")
+        self.assertEqual(runner.assess(c,"text",r)["status"],"BLOCKED")
+        r["output"] = "FAIL"
+        self.assertEqual(runner.assess(c,"text",r)["status"],"FAIL")
+        r["output"] = "PASS"
+        self.assertEqual(runner.assess(c,"text",r)["status"],"PASS")
 
     def test_no_response(self):
         self.assertEqual(runner.assess({},None,None)["status"],"NOT RUN")
@@ -49,12 +70,12 @@ class RunnerTests(unittest.TestCase):
     def test_prepare_and_empty_report(self):
         with tempfile.TemporaryDirectory() as tmp:
             out=Path(tmp)/"run"
-            self.assertEqual(runner.prepare(out,{}),80)
-            self.assertEqual(len(list((out/"prompts").glob("*.txt"))),80)
+            self.assertEqual(runner.prepare(out,{}),runner.ATTEMPT_COUNT)
+            self.assertEqual(len(list((out/"prompts").glob("*.txt"))),runner.ATTEMPT_COUNT)
             prompt=(out/"prompts"/"R01-1.txt").read_text(encoding="utf-8")
             self.assertNotIn("Устранить канцеляризмы",prompt)
             result=runner.report(out)
-            self.assertEqual(result["summary"]["NOT RUN"],80)
+            self.assertEqual(result["summary"]["NOT RUN"],runner.ATTEMPT_COUNT)
             self.assertEqual(result["gate"],"NO-GO")
             with self.assertRaises(FileExistsError):
                 runner.prepare(out,{})
@@ -81,7 +102,7 @@ class RunnerTests(unittest.TestCase):
             (out/"prompts"/"E04-1.txt").write_text("changed",encoding="utf-8")
             result=runner.report(out)
             self.assertEqual(result["summary"]["BLOCKED"],3)
-            self.assertEqual(result["summary"]["NOT RUN"],77)
+            self.assertEqual(result["summary"]["NOT RUN"],runner.ATTEMPT_COUNT-3)
 
     def test_session_reused_with_failure(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -112,10 +133,12 @@ class RunnerTests(unittest.TestCase):
                 (out/"responses"/(key+".txt")).write_bytes(response.encode("utf-8"))
                 r=self.review(response)
                 r["session_id"]=key
+                if "output" in j:
+                    r["output"]="PASS"
                 r["literal_resolution"]="synthetic fixture only"
                 runner.write(out/"reviews"/(key+".json"),r)
             result=runner.report(out)
-            self.assertEqual(result["summary"]["PASS"],80)
+            self.assertEqual(result["summary"]["PASS"],runner.ATTEMPT_COUNT)
             self.assertEqual(result["fixture_gate"],"GO")
             self.assertEqual(result["gate"],"NO-GO")
             (out/"responses"/"E02-1.txt").write_text("modified",encoding="utf-8")

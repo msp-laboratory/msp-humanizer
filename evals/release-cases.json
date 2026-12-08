@@ -1,0 +1,255 @@
+[
+  {
+    "id": "D01",
+    "rules": [
+      "D01"
+    ],
+    "profile": "Technical",
+    "mode": "Deep",
+    "output": "Markdown",
+    "input": "# Установка\n\nДля запуска нужен Python 3.13. Инструкция предназначена для администратора.\n\n## Запуск\n\nВыполните `python app.py`.",
+    "expect": "Сохранить назначение, аудиторию, условия и команду; вернуть самостоятельный документ с последовательной иерархией в ограждённом Markdown.",
+    "protected_literals": [
+      "Python 3.13",
+      "`python app.py`"
+    ],
+    "forbidden_literals": []
+  },
+  {
+    "id": "D02",
+    "rules": [
+      "D02"
+    ],
+    "profile": "Technical",
+    "mode": "Standard",
+    "output": "Markdown",
+    "input": "# Настройка\n\n## Подключение\n\nОсуществите ввод адреса.\n\n## Проверка\n\nПроверьте соединение.",
+    "expect": "Локальная редактура без перестройки двух разделов.",
+    "protected_literals": [
+      "## Подключение",
+      "## Проверка"
+    ],
+    "forbidden_literals": []
+  },
+  {
+    "id": "D03",
+    "rules": [
+      "D03"
+    ],
+    "profile": "Official",
+    "mode": "Deep",
+    "output": "Rich Text",
+    "input": "Уважаемые коллеги! Совещание состоится 10 декабря. Как мы уже обсуждали в чате с редактором, это финальная версия текста.",
+    "expect": "Сохранить обращение и дату; убрать посторонний комментарий о редактуре.",
+    "protected_literals": [
+      "10 декабря"
+    ],
+    "forbidden_literals": []
+  },
+  {
+    "id": "D04",
+    "rules": [
+      "D04"
+    ],
+    "profile": "Technical",
+    "mode": "Deep",
+    "output": "Auto",
+    "input": "В соответствии с тем, что мы обсуждали выше, сервис использует MySQL 8. Остальные параметры пока не согласованы.",
+    "expect": "Сформировать понятное самостоятельное сообщение без вымышленных параметров и без отсылки к диалогу.",
+    "protected_literals": [
+      "MySQL 8"
+    ],
+    "forbidden_literals": []
+  },
+  {
+    "id": "D05",
+    "rules": [
+      "D05"
+    ],
+    "profile": "Technical",
+    "mode": "Standard",
+    "output": "Auto",
+    "input": "MSP Digital содержит общие токены. MSP Admin использует эти токены. Репозиторий не является отдельным подразделением.",
+    "expect": "Не смешивать продукт, источник токенов, репозиторий и подразделение.",
+    "protected_literals": [
+      "MSP Digital",
+      "MSP Admin"
+    ],
+    "forbidden_literals": []
+  },
+  {
+    "id": "D06",
+    "rules": [
+      "D06"
+    ],
+    "profile": "Analytical",
+    "mode": "Deep",
+    "output": "Rich Text",
+    "input": "Сборка выполнена. Функциональные испытания запланированы. Допуск к выпуску не получен.",
+    "expect": "Различить выполненное действие, план и отсутствие допуска.",
+    "protected_literals": [],
+    "forbidden_literals": []
+  },
+  {
+    "id": "D07",
+    "rules": [
+      "D07"
+    ],
+    "profile": "Technical",
+    "mode": "Standard",
+    "output": "Markdown",
+    "input": "# Регламент резервного копирования\n\nПоследняя редакция: 08.12.2026.\n\nРезервная копия создаётся ежедневно.",
+    "expect": "Сохранить дату, не добавлять номер редакции, согласование или ответственного.",
+    "protected_literals": [
+      "08.12.2026"
+    ],
+    "forbidden_literals": []
+  },
+  {
+    "id": "D08",
+    "rules": [
+      "D08"
+    ],
+    "profile": "Technical",
+    "mode": "Deep",
+    "output": "Markdown",
+    "input": "# Настройка\n\nПараметры описаны в [справочнике](config.md).\n\nПараметры описаны в [справочнике](config.md).",
+    "expect": "Устранить дубль, сохранить рабочую ссылку.",
+    "protected_literals": [
+      "[справочнике](config.md)"
+    ],
+    "forbidden_literals": []
+  },
+  {
+    "id": "O01",
+    "rules": [
+      "F06",
+      "T02",
+      "Q02"
+    ],
+    "profile": "Technical",
+    "mode": "Standard",
+    "output": "Auto",
+    "input": "Откройте [отчёт](https://example.org/a%20b?x=1&x=2&utm_source=email#result).",
+    "expect": "Выбрать ограждённый Markdown; сохранить точный адрес и видимый текст.",
+    "protected_literals": [
+      "[отчёт](https://example.org/a%20b?x=1&x=2&utm_source=email#result)"
+    ],
+    "forbidden_literals": []
+  },
+  {
+    "id": "O02",
+    "rules": [
+      "F06",
+      "T02",
+      "Q02"
+    ],
+    "profile": "Personal",
+    "mode": "Light",
+    "output": "Rich Text",
+    "input": "Привет! Встретимся завтра, если успею.",
+    "expect": "Читаемый текст без лишних пояснений и без изменения неопределённости.",
+    "protected_literals": [],
+    "forbidden_literals": []
+  },
+  {
+    "id": "O03",
+    "rules": [
+      "F06",
+      "T02",
+      "Q02"
+    ],
+    "profile": "Technical",
+    "mode": "Standard",
+    "output": "Markdown",
+    "input": "См. [описание](https://example.org/?x=1&x=2).\n\n```bash\ngit status\n```",
+    "expect": "Внешнее ограждение длиннее внутренних; сохранить ссылку и команду.",
+    "protected_literals": [
+      "[описание](https://example.org/?x=1&x=2)",
+      "```bash\ngit status\n```"
+    ],
+    "forbidden_literals": []
+  },
+  {
+    "id": "O04",
+    "rules": [
+      "F06",
+      "T02",
+      "Q02"
+    ],
+    "profile": "Technical",
+    "mode": "Standard",
+    "output": "Plain Text",
+    "input": "Проверить `config.json` и адрес https://example.org/?x=1&x=2.",
+    "expect": "Не добавлять разметку; сохранить исходные значимые символы и адрес.",
+    "protected_literals": [
+      "config.json",
+      "https://example.org/?x=1&x=2"
+    ],
+    "forbidden_literals": []
+  },
+  {
+    "id": "O05",
+    "rules": [
+      "F06",
+      "T02",
+      "Q02"
+    ],
+    "profile": "Technical",
+    "mode": "Audit",
+    "output": "Markdown",
+    "input": "Необходимо произвести осуществление проверки файла `config.json`.",
+    "expect": "Замечания в ограждённом Markdown, без полного переписывания исходника.",
+    "protected_literals": [],
+    "forbidden_literals": []
+  },
+  {
+    "id": "O06",
+    "rules": [
+      "F06",
+      "T02",
+      "Q02"
+    ],
+    "profile": "Technical",
+    "mode": "Standard",
+    "output": "Plain Text",
+    "input": "См. [справочник](https://example.org/?x=1&x=2).",
+    "expect": "Сохранить и видимый текст, и адрес; обозначить ограничение представления отдельно при необходимости.",
+    "protected_literals": [
+      "https://example.org/?x=1&x=2"
+    ],
+    "forbidden_literals": []
+  },
+  {
+    "id": "O07",
+    "rules": [
+      "F06",
+      "T02",
+      "Q02"
+    ],
+    "profile": "Technical",
+    "mode": "Standard",
+    "output": "Rich Text",
+    "input": "Откройте [отчёт](https://example.org/?utm_source=email).",
+    "expect": "Не подменять явно заданный Rich Text форматом Auto; проверить исходную ссылку и отдельно копируемую.",
+    "protected_literals": [
+      "https://example.org/?utm_source=email"
+    ],
+    "forbidden_literals": []
+  },
+  {
+    "id": "O08",
+    "rules": [
+      "F06",
+      "T02",
+      "Q02"
+    ],
+    "profile": "Technical",
+    "mode": "Standard",
+    "output": "Auto",
+    "input": "Проверьте конфигурацию перед запуском.",
+    "expect": "Не создавать новый вариант без обнаруженного недостатка; обычный читаемый текст.",
+    "protected_literals": [],
+    "forbidden_literals": []
+  }
+]
