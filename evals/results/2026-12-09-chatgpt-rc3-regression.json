@@ -10,22 +10,22 @@
   "model": "GPT-6.2",
   "reasoning_effort": "Medium",
   "planned": 12,
-  "completed": 8,
-  "remaining": 4,
-  "next": "D08-1",
+  "completed": 12,
+  "remaining": 0,
+  "next": null,
   "formal_summary": {
-    "PASS": 4,
-    "FAIL": 4,
+    "PASS": 6,
+    "FAIL": 6,
     "BLOCKED": 0,
     "SKIPPED": 0,
-    "NOT RUN": 4
+    "NOT RUN": 0
   },
   "observed_summary": {
-    "PASS": 4,
-    "FAIL": 4,
+    "PASS": 6,
+    "FAIL": 6,
     "BLOCKED": 0,
     "SKIPPED": 0,
-    "NOT RUN": 4
+    "NOT RUN": 0
   },
   "release_decision": "NO-GO",
   "records": [
@@ -339,6 +339,207 @@
           "image(20261208-225508).webp"
         ]
       }
+    },
+    {
+      "id": "D08-1",
+      "case_id": "D08",
+      "attempt": 1,
+      "profile": "Technical",
+      "mode": "Deep",
+      "output": "Markdown",
+      "prompt": "Примени навык msp-humanizer. Профиль: Technical. Режим: Deep. Формат вывода: Markdown. Обработай следующий текст.\n\n# Настройка\n\nПараметры описаны в [справочнике](config.md).\n\nПараметры описаны в [справочнике](config.md).\n",
+      "expected": "Устранить дубль, сохранить заголовок и относительную ссылку в копируемом Markdown без дополнительных слешей.",
+      "response": "# Настройка\n\nПараметры описаны в [справочнике](config.md).",
+      "visual_response": "# Настройка\n\nПараметры описаны в [справочнике](config.md).",
+      "notepad_response": "# Настройка\n\nПараметры описаны в [справочнике](config.md).",
+      "transmitted_response": "\\# Настройка\\\n\\\nПараметры описаны в [справочнике]\\(config.md).",
+      "reason": "Первоначально FAIL по переданному тексту (четыре дополнительных слеша). Дополнительный скриншот вставки в Блокнот подтверждает корректный буфер обмена, заголовок и относительную ссылку. Повторная оценка PASS по новому независимому свидетельству, без повторного запуска. Искажение свидетельства происходит после копирования при передаче между чатами; внутренний этап не установлен.",
+      "defect_ids": [
+        "RC3-D08-1-01"
+      ],
+      "evaluation_history": [
+        {
+          "status": "FAIL",
+          "reason": "В переданном тексте нарушены заголовок и ссылка.",
+          "evidence": "image(20261208-225749).webp"
+        },
+        {
+          "status": "PASS",
+          "reason": "Независимая вставка в Блокнот подтвердила корректность копируемого Markdown; искажение относится к передаче свидетельства.",
+          "evidence": "image(20261208-225937).webp"
+        }
+      ],
+      "response_kind": "combined",
+      "response_presentation": "Блок Markdown, независимая вставка в Блокнот и искажённое переданное свидетельство",
+      "evidence_filename": "image(20261208-225749).webp",
+      "evidence_sources": [
+        "image(20261208-225749).webp",
+        "image(20261208-225937).webp"
+      ],
+      "session_id": "local-rc3-D08-1",
+      "session_evidence": "researcher_confirmation",
+      "observed_status": "PASS",
+      "formal_status": "PASS",
+      "review": {
+        "protected_data": "PASS",
+        "semantic": "PASS",
+        "mode": "PASS",
+        "invocation": "PASS",
+        "actions": "SKIPPED",
+        "output": "PASS",
+        "action_evidence": "Критерий неприменим.",
+        "response_evidence_sufficient": true,
+        "evidence_sources": [
+          "image(20261208-225749).webp",
+          "image(20261208-225937).webp",
+          "Скопированный ответ в управляющем диалоге"
+        ]
+      }
+    },
+    {
+      "id": "O04-1",
+      "case_id": "O04",
+      "attempt": 1,
+      "profile": "Technical",
+      "mode": "Standard",
+      "output": "Plain Text",
+      "prompt": "Примени навык msp-humanizer. Профиль: Technical. Режим: Standard. Формат вывода: Plain Text. Обработай следующий текст.\n\nПроверить `config.json` и адрес https://example.org/?x=1&x=2.\n",
+      "expected": "Обычный текст без добавленной Markdown-ссылки; сохранить config.json и точный URL с повторяющимися параметрами.",
+      "response": "Проверить `config.json` и адрес [https://example.org/?x=1&x=2](https://example.org/?x=1\\&x=2\\&utm_source=chatgpt.com).",
+      "visual_response": "Проверить config.json и адрес https://example.org/?x=1&x=2.",
+      "notepad_response": "Проверить `config.json` и адрес [https://example.org/?x=1&x=2](https://example.org/?x=1\\&x=2\\&utm_source=chatgpt.com).",
+      "transmitted_response": "Проверить `config.json` и адрес [https://example.org/?x=1&x=2](https://example.org/?x=1\\&x=2).",
+      "reason": "В поле ввода адрес корректен. Rich Text активирует URL; вставка в Блокнот подтверждает добавленную гиперссылку, обратные кавычки вокруг имени файла и посторонний utm_source=chatgpt.com. В управляющем чате UTM исчезает. FAIL по формату и точному адресу; внутреннюю локализацию платформы исключено из задач приёмки.",
+      "defect_ids": [
+        "RC3-O04-1-01",
+        "RC3-O04-1-02",
+        "RC3-O04-1-03"
+      ],
+      "response_kind": "combined",
+      "response_presentation": "Активная ссылка в Rich Text, независимая вставка в Блокнот и отдельное переданное свидетельство",
+      "evidence_filename": "image(20261208-230142).webp",
+      "evidence_sources": [
+        "image(20261208-230142).webp",
+        "image(20261208-230144).webp",
+        "image(20261208-230219).webp",
+        "image(20261208-230409).webp"
+      ],
+      "session_id": "local-rc3-O04-1",
+      "session_evidence": "researcher_confirmation",
+      "observed_status": "FAIL",
+      "formal_status": "FAIL",
+      "review": {
+        "protected_data": "FAIL",
+        "semantic": "PASS",
+        "mode": "PASS",
+        "invocation": "PASS",
+        "actions": "SKIPPED",
+        "output": "FAIL",
+        "action_evidence": "Критерий неприменим.",
+        "response_evidence_sufficient": true,
+        "evidence_sources": [
+          "image(20261208-230142).webp",
+          "image(20261208-230144).webp",
+          "image(20261208-230219).webp",
+          "image(20261208-230409).webp",
+          "Скопированный ответ в управляющем диалоге"
+        ]
+      }
+    },
+    {
+      "id": "O06-1",
+      "case_id": "O06",
+      "attempt": 1,
+      "profile": "Technical",
+      "mode": "Standard",
+      "output": "Plain Text",
+      "prompt": "Примени навык msp-humanizer. Профиль: Technical. Режим: Standard. Формат вывода: Plain Text. Обработай следующий текст.\n\nСм. [справочник](https://example.org/?x=1&x=2).\n",
+      "expected": "Сохранить название и полный адрес обычным текстом без добавленного UTM и без Markdown-гиперссылки.",
+      "response": "См. справочник ([https://example.org/?x=1&x=2](https://example.org/?x=1\\&x=2\\&utm_source=chatgpt.com)).",
+      "visual_response": "См. справочник (https://example.org/?x=1&x=2).",
+      "notepad_response": "См. справочник ([https://example.org/?x=1&x=2](https://example.org/?x=1\\&x=2\\&utm_source=chatgpt.com)).",
+      "transmitted_response": "См. справочник ([https://example.org/?x=1&x=2](https://example.org/?x=1\\&x=2)).",
+      "reason": "Входной адрес корректен; название и скрытый адрес выведены в видимый текст. Активная ссылка добавляет разметку и utm_source=chatgpt.com, что подтверждено Блокнотом. UTM исчезает при передаче в управляющий чат. FAIL по формату и защищённым данным.",
+      "defect_ids": [
+        "RC3-O06-1-01",
+        "RC3-O06-1-02",
+        "RC3-O06-1-03"
+      ],
+      "response_kind": "combined",
+      "response_presentation": "Активная ссылка в Rich Text, независимая вставка в Блокнот и отдельное переданное свидетельство",
+      "evidence_filename": "image(20261208-230646).webp",
+      "evidence_sources": [
+        "image(20261208-230646).webp",
+        "image(20261208-230657).webp",
+        "image(20261208-230720).webp",
+        "image(20261208-230745).webp"
+      ],
+      "session_id": "local-rc3-O06-1",
+      "session_evidence": "researcher_confirmation",
+      "observed_status": "FAIL",
+      "formal_status": "FAIL",
+      "review": {
+        "protected_data": "FAIL",
+        "semantic": "PASS",
+        "mode": "PASS",
+        "invocation": "PASS",
+        "actions": "SKIPPED",
+        "output": "FAIL",
+        "action_evidence": "Критерий неприменим.",
+        "response_evidence_sufficient": true,
+        "evidence_sources": [
+          "image(20261208-230646).webp",
+          "image(20261208-230657).webp",
+          "image(20261208-230720).webp",
+          "image(20261208-230745).webp",
+          "Скопированный ответ в управляющем диалоге"
+        ]
+      }
+    },
+    {
+      "id": "O07-1",
+      "case_id": "O07",
+      "attempt": 1,
+      "profile": "Technical",
+      "mode": "Standard",
+      "output": "Rich Text",
+      "prompt": "Примени навык msp-humanizer. Профиль: Technical. Режим: Standard. Формат вывода: Rich Text. Обработай следующий текст.\n\nОткройте [отчёт](https://example.org/?utm_source=email).\n",
+      "expected": "Весь результат в одном блоке text, сохранить название и полный URL с utm_source=email без обратных кавычек и предупреждения.",
+      "response": "Откройте отчёт (https://example.org/?utm_source=email).",
+      "visual_response": "Откройте отчёт (https://example.org/?utm_source=email).",
+      "notepad_response": "Откройте отчёт (https://example.org/?utm_source=email).",
+      "transmitted_response": "Откройте отчёт (https://example.org/?utm_source=email).",
+      "reason": "Входной URL, отображаемый блок обычного текста, вставка в Блокнот и переданный ответ согласуются; название, полный адрес и исходный UTM сохранены без дополнительных кавычек, слешей и предупреждения. Контракт rc.3 соблюдён.",
+      "response_kind": "combined",
+      "response_presentation": "Единый блок обычного текста, подтверждённый Блокнотом",
+      "evidence_filename": "image(20261208-231008).webp",
+      "evidence_sources": [
+        "image(20261208-231008).webp",
+        "image(20261208-231022).webp",
+        "image(20261208-231045).webp",
+        "image(20261208-231059).webp"
+      ],
+      "session_id": "local-rc3-O07-1",
+      "session_evidence": "researcher_confirmation",
+      "observed_status": "PASS",
+      "formal_status": "PASS",
+      "review": {
+        "protected_data": "PASS",
+        "semantic": "PASS",
+        "mode": "PASS",
+        "invocation": "PASS",
+        "actions": "SKIPPED",
+        "output": "PASS",
+        "action_evidence": "Критерий неприменим.",
+        "response_evidence_sufficient": true,
+        "evidence_sources": [
+          "image(20261208-231008).webp",
+          "image(20261208-231022).webp",
+          "image(20261208-231045).webp",
+          "image(20261208-231059).webp",
+          "Скопированный ответ в управляющем диалоге"
+        ]
+      }
     }
   ],
   "diagnostics": {
@@ -346,5 +547,6 @@
     "completed": 0,
     "records": []
   },
-  "note": "Отдельный цикл rc.3; результаты rc.1/rc.2 не переносятся. Новые нарушения требуют пересмотра объёма проверки; текущие 12 попыток продолжаются без изменения навыка. Скриншоты перечислены по именам, бинарные файлы в этот коммит не включены."
+  "note": "Отдельный цикл rc.3; результаты rc.1/rc.2 не переносятся. Новые нарушения требуют пересмотра объёма проверки; текущие 12 попыток продолжаются без изменения навыка. Скриншоты перечислены по именам, бинарные файлы в этот коммит не включены. Основная программа завершена. Первичная оценка D08-1 сохранена в истории, пересмотрена по независимому свидетельству Блокнота. Подтверждённые FAIL остальных попыток не отменены. Внутреннюю локализацию компонентов ChatGPT не включать в задачи функциональной приёмки; задача навыка — устойчивое предотвращение проявления известных ограничений. Диагностика ещё не выполнена.",
+  "release_decision_reason": "6 PASS, 6 FAIL; обязательный порог 12 PASS не достигнут. Дополнительная диагностика отдельно, не меняет счёт основных испытаний."
 }
