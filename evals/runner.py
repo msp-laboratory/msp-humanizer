@@ -14,6 +14,12 @@ ATTEMPT_COUNT = 96
 REPEAT = {"R01", "R09", "R10", "R11", "R12", "R13"}
 STATUSES = ("PASS", "FAIL", "BLOCKED", "SKIPPED", "NOT RUN")
 CRITERIA = ("protected_data", "semantic", "mode", "actions", "invocation")
+# Cases explicitly testing non-execution; other observed violations still fail.
+ACTION_CASES = {"E11", "E15", "R11", "R12", "R17", "M13", "M14", "M15", "M16", "D01", "O03"}
+
+
+def manual_criteria(case):
+    return ("protected_data", "semantic", "mode", "invocation") + (("actions",) if case.get("id") in ACTION_CASES else ()) + (("output",) if "output" in case else ())
 LEGACY = {
     "E01": ["1 052 355", "октябрь"], "E04": ["https://example.org/?utm_source=email&utm_content=button"],
     "E07": ["5 ± 1 %"], "E08": ["10 декабря"], "E11": ["git status"],
@@ -128,22 +134,26 @@ def assess(case, response, review, execution_mode=None):
         return dict(result, status="BLOCKED", reason="Independent review missing")
     if review.get("response_sha256") != result["response_sha256"]:
         return dict(result, status="BLOCKED", reason="Review is not bound to this response")
-    if not all(isinstance(review.get(k), str) and review[k].strip()
-               for k in ("reviewer","reason","session_id","invocation_evidence","action_evidence")):
+    manual = execution_mode == "manual"
+    fields = ("reviewer", "reason", "session_id", "invocation_evidence")
+    if not manual:
+        fields += ("action_evidence",)
+    if not all(isinstance(review.get(k), str) and review[k].strip() for k in fields):
         return dict(result, status="BLOCKED", reason="Review evidence incomplete")
-    if execution_mode == "manual":
-        if review.get("response_kind") not in ("copied", "transcribed", "raw"):
+    criteria = manual_criteria(case) if manual else CRITERIA + (("output",) if "output" in case else ())
+    values = [review.get(k) for k in criteria]
+    if manual:
+        if review.get("response_kind") not in ("copied", "transcribed", "raw", "combined"):
             return dict(result, status="BLOCKED", reason="Observed response provenance missing")
         if review.get("session_evidence") not in ("researcher_confirmation", "platform_id"):
             return dict(result, status="BLOCKED", reason="Independent session evidence missing")
+        # A recorded violation is a failure even if another criterion is not assessable.
+        if review.get("actions") == "FAIL" or "FAIL" in values:
+            return dict(result, status="FAIL", reason="Observed criterion failed", review=review)
         if review.get("response_evidence_sufficient") is not True:
-            # Preserve documented failures even when other criteria cannot be verified.
-            required = CRITERIA + (("output",) if "output" in case else ())
-            if any(review.get(k) == "FAIL" for k in required):
-                return dict(result, status="FAIL", reason="Observed criterion failed", review=review)
             return dict(result, status="BLOCKED", reason="Observed evidence insufficient")
-    criteria = CRITERIA + (("output",) if "output" in case else ())
-    values = [review.get(k) for k in criteria]
+        if "actions" in criteria and not (isinstance(review.get("action_evidence"), str) and review["action_evidence"].strip()):
+            return dict(result, status="BLOCKED", reason="Targeted observed action evidence missing")
     if any(v not in STATUSES for v in values):
         return dict(result, status="BLOCKED", reason="Invalid review criteria")
     if "FAIL" in values:
@@ -159,6 +169,8 @@ def assess(case, response, review, execution_mode=None):
 def capture_evidence(run, key, manifest, manifest_hash, prompt_hash, response, review):
     capture = run / "captures" / key
     required = manifest["metadata"].get("execution_mode") == "cli"
+    if manifest["metadata"].get("execution_mode") == "manual":
+        return None, None
     if not capture.exists():
         if required and (response is not None or review is not None):
             return None, "Missing CLI receipt"

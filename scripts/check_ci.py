@@ -96,7 +96,7 @@ def main():
                            "expected_failures": len(result.expectedFailures),
                            "unexpected_successes": len(result.unexpectedSuccesses)}
         check(result.wasSuccessful(), "Unit test failures")
-        check(result.testsRun >= 44, "Unexpected test count")
+        check(result.testsRun >= 48, "Unexpected test count")
         check(not result.expectedFailures and not result.unexpectedSuccesses, "Unexpected expected-failure results")
         check(not result.skipped, "Unexpected test skips on any OS")
         report["packages"] = build_twice()

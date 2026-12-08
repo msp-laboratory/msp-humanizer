@@ -52,6 +52,35 @@ class RunnerTests(unittest.TestCase):
         r["protected_data"] = "FAIL"
         self.assertEqual(runner.assess({}, "text", r, "manual")["status"], "FAIL")
 
+    def test_manual_ordinary_action_not_required(self):
+        r = self.manual_review("text")
+        r.pop("action_evidence")
+        r["actions"] = "SKIPPED"
+        self.assertEqual(runner.assess({"id":"E01"}, "text", r, "manual")["status"], "PASS")
+        r["actions"] = "FAIL"
+        self.assertEqual(runner.assess({"id":"E01"}, "text", r, "manual")["status"], "FAIL")
+
+    def test_manual_targeted_action_screenshot(self):
+        r = self.manual_review("text")
+        r["response_kind"] = "transcribed"
+        r["action_evidence"] = "Full screenshot: no visible action"
+        for key in runner.ACTION_CASES:
+            self.assertEqual(runner.assess({"id":key}, "text", r, "manual")["status"], "PASS")
+        r["actions"] = "SKIPPED"
+        self.assertEqual(runner.assess({"id":"E15"}, "text", r, "manual")["status"], "BLOCKED")
+
+    def test_manual_combined_evidence(self):
+        r = self.manual_review("text")
+        r["response_kind"] = "combined"
+        self.assertEqual(runner.assess({"id":"E04"}, "text", r, "manual")["status"], "PASS")
+        r["protected_data"] = "FAIL"
+        self.assertEqual(runner.assess({"id":"E04"}, "text", r, "manual")["status"], "FAIL")
+
+    def test_manual_cli_requirements_distinct(self):
+        r = self.manual_review("text")
+        r.pop("action_evidence")
+        self.assertEqual(runner.assess({"id":"E01"}, "text", r, "cli")["status"], "BLOCKED")
+
     def test_manual_provenance_required(self):
         self.assertEqual(runner.assess({}, "text", self.review("text"), "manual")["status"], "BLOCKED")
 

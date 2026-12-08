@@ -15,5 +15,6 @@
   "response_kind": null,
   "session_evidence": null,
   "response_evidence_sufficient": null,
-  "platform_diagnostics": null
+  "platform_diagnostics": null,
+  "evidence_sources": []
 }
