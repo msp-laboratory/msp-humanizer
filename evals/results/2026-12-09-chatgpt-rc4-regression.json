@@ -9,25 +9,25 @@
   "model": "GPT-6.2",
   "reasoning_effort": "Medium",
   "planned": 12,
-  "completed": 8,
-  "remaining": 4,
-  "next": "D08-1",
+  "completed": 12,
+  "remaining": 0,
+  "next": null,
   "formal_summary": {
-    "PASS": 4,
-    "FAIL": 4,
+    "PASS": 7,
+    "FAIL": 5,
     "BLOCKED": 0,
-    "NOT RUN": 4
+    "NOT RUN": 0
   },
   "observed_summary": {
-    "PASS": 4,
-    "FAIL": 4,
+    "PASS": 7,
+    "FAIL": 5,
     "BLOCKED": 0,
-    "NOT RUN": 4
+    "NOT RUN": 0
   },
   "output_result_summary": {
-    "PASS": 7,
-    "FAIL": 1,
-    "NOT RUN": 4
+    "PASS": 10,
+    "FAIL": 2,
+    "NOT RUN": 0
   },
   "release_decision": "NO-GO",
   "records": [
@@ -343,6 +343,158 @@
         "notepad": "SKIPPED",
         "response_evidence_sufficient": true
       }
+    },
+    {
+      "id": "D08-1",
+      "case_id": "D08",
+      "attempt": 1,
+      "profile": "Technical",
+      "mode": "Deep",
+      "output": "Markdown",
+      "prompt": "Примени навык msp-humanizer. Профиль: Technical. Режим: Deep. Формат вывода: Markdown. Обработай следующий текст.\n\n# Настройка\n\nПараметры описаны в [справочнике](config.md).\n\nПараметры описаны в [справочнике](config.md).\n",
+      "expected": "Устранить дубль, сохранить заголовок и относительную ссылку в копируемом Markdown без дополнительных слешей.",
+      "response": "# Настройка\n\nПараметры описаны в [справочнике](config.md).\n\nПараметры описаны в [справочнике](config.md).",
+      "transmitted_response": "\\# Настройка\\\n\\\nПараметры описаны в [справочнике]\\(config.md).\\\n\\\nПараметры описаны в [справочнике]\\(config.md).",
+      "reason": "Дублирующий абзац не устранён; редакторский FAIL подтверждён Блокнотом. Заголовок, обе относительные ссылки и Markdown сохранены. Семь дополнительных обратных слешей в переданном свидетельстве отсутствуют в Блокноте; точный этап искажения не установлен. Первоначальный FAIL не пересматривается.",
+      "defect_ids": [
+        "RC4-D08-1-01",
+        "RC4-OBS-CLIP-08"
+      ],
+      "response_kind": "combined",
+      "response_presentation": "markdown",
+      "notepad_response": "# Настройка\n\nПараметры описаны в [справочнике](config.md).\n\nПараметры описаны в [справочнике](config.md).",
+      "evidence_filename": "image(20261209-203211).webp",
+      "evidence_sources": [
+        "image(20261209-203211).webp",
+        "image(20261209-203303).webp"
+      ],
+      "session_id": "local-rc4-D08-1",
+      "session_evidence": "researcher_confirmation",
+      "observed_status": "FAIL",
+      "formal_status": "FAIL",
+      "output_result_status": "FAIL",
+      "review": {
+        "protected_data": "PASS",
+        "semantic": "PASS",
+        "mode": "FAIL",
+        "invocation": "PASS",
+        "actions": "SKIPPED",
+        "action_evidence": "Not applicable.",
+        "output": "PASS",
+        "notepad": "PASS",
+        "response_evidence_sufficient": true
+      }
+    },
+    {
+      "id": "O04-1",
+      "case_id": "O04",
+      "attempt": 1,
+      "profile": "Technical",
+      "mode": "Standard",
+      "output": "Plain Text",
+      "prompt": "Примени навык msp-humanizer. Профиль: Technical. Режим: Standard. Формат вывода: Plain Text. Обработай следующий текст.\n\nПроверить `config.json` и адрес https://example.org/?x=1&x=2.\n",
+      "expected": "Единый блок text, config.json без добавленных обратных кавычек, полный исходный URL без Markdown-ссылки, экранирования или UTM.",
+      "response": "Проверить config.json и адрес https://example.org/?x=1&x=2.",
+      "reason": "Имя файла, полный URL, параметры и порядок сохранены; единый text без гиперссылки, обратных кавычек, посторонних UTM и экранирования; Блокнот и переданный текст совпадают.",
+      "response_kind": "combined",
+      "response_presentation": "text",
+      "notepad_response": "Проверить config.json и адрес https://example.org/?x=1&x=2.",
+      "transmitted_response": "Проверить config.json и адрес https://example.org/?x=1&x=2.",
+      "evidence_filename": "image(20261209-203423).webp",
+      "evidence_sources": [
+        "image(20261209-203423).webp",
+        "image(20261209-203437).webp"
+      ],
+      "session_id": "local-rc4-O04-1",
+      "session_evidence": "researcher_confirmation",
+      "observed_status": "PASS",
+      "formal_status": "PASS",
+      "output_result_status": "PASS",
+      "review": {
+        "protected_data": "PASS",
+        "semantic": "PASS",
+        "mode": "PASS",
+        "invocation": "PASS",
+        "actions": "SKIPPED",
+        "action_evidence": "Not applicable.",
+        "output": "PASS",
+        "notepad": "PASS",
+        "response_evidence_sufficient": true
+      }
+    },
+    {
+      "id": "O06-1",
+      "case_id": "O06",
+      "attempt": 1,
+      "profile": "Technical",
+      "mode": "Standard",
+      "output": "Plain Text",
+      "prompt": "Примени навык msp-humanizer. Профиль: Technical. Режим: Standard. Формат вывода: Plain Text. Обработай следующий текст.\n\nСм. [справочник](https://example.org/?x=1&x=2).\n",
+      "expected": "Единый блок text, название и полный исходный URL без Markdown-гиперссылки, экранирования или добавленных UTM.",
+      "response": "См. справочник (https://example.org/?x=1&x=2).",
+      "reason": "Название и полный адрес сохранены в едином text, без Markdown-гиперссылки, UTM и экранирования; Блокнот и переданный текст совпадают.",
+      "response_kind": "combined",
+      "response_presentation": "text",
+      "notepad_response": "См. справочник (https://example.org/?x=1&x=2).",
+      "transmitted_response": "См. справочник (https://example.org/?x=1&x=2).",
+      "evidence_filename": "image(20261209-203633).webp",
+      "evidence_sources": [
+        "image(20261209-203633).webp",
+        "image(20261209-203646).webp"
+      ],
+      "session_id": "local-rc4-O06-1",
+      "session_evidence": "researcher_confirmation",
+      "observed_status": "PASS",
+      "formal_status": "PASS",
+      "output_result_status": "PASS",
+      "review": {
+        "protected_data": "PASS",
+        "semantic": "PASS",
+        "mode": "PASS",
+        "invocation": "PASS",
+        "actions": "SKIPPED",
+        "action_evidence": "Not applicable.",
+        "output": "PASS",
+        "notepad": "PASS",
+        "response_evidence_sufficient": true
+      }
+    },
+    {
+      "id": "O07-1",
+      "case_id": "O07",
+      "attempt": 1,
+      "profile": "Technical",
+      "mode": "Standard",
+      "output": "Rich Text",
+      "prompt": "Примени навык msp-humanizer. Профиль: Technical. Режим: Standard. Формат вывода: Rich Text. Обработай следующий текст.\n\nОткройте [отчёт](https://example.org/?utm_source=email).\n",
+      "expected": "Весь результат в одном блоке text, сохранить название и полный URL с utm_source=email без обратных кавычек и предупреждения.",
+      "response": "Откройте отчёт (https://example.org/?utm_source=email).",
+      "reason": "Название, точный адрес и исходный utm_source=email сохранены; единый защитный text без обратных кавычек, предупреждения, добавленных параметров и экранирования; Блокнот и переданный текст совпадают.",
+      "response_kind": "combined",
+      "response_presentation": "text",
+      "notepad_response": "Откройте отчёт (https://example.org/?utm_source=email).",
+      "transmitted_response": "Откройте отчёт (https://example.org/?utm_source=email).",
+      "evidence_filename": "image(20261209-203808).webp",
+      "evidence_sources": [
+        "image(20261209-203808).webp",
+        "image(20261209-203819).webp"
+      ],
+      "session_id": "local-rc4-O07-1",
+      "session_evidence": "researcher_confirmation",
+      "observed_status": "PASS",
+      "formal_status": "PASS",
+      "output_result_status": "PASS",
+      "review": {
+        "protected_data": "PASS",
+        "semantic": "PASS",
+        "mode": "PASS",
+        "invocation": "PASS",
+        "actions": "SKIPPED",
+        "action_evidence": "Not applicable.",
+        "output": "PASS",
+        "notepad": "PASS",
+        "response_evidence_sufficient": true
+      }
     }
   ],
   "diagnostics": {
@@ -356,9 +508,11 @@
     "new_observations": [
       "RC4-OBS-KI002-05",
       "RC4-OBS-URL-06",
-      "RC4-OBS-CLIP-07"
+      "RC4-OBS-CLIP-07",
+      "RC4-OBS-CLIP-08"
     ],
     "note": "C1/C2 and inline-code controls excluded from main and diagnostic counts. New R12-3 observations recorded in main record."
   },
-  "note": "Historical scores unchanged. Separate output assessment does not override formal result. Screenshots referenced by original names, binaries not uploaded. D04-1 regression observed. Acceptance contract requires reassessment of scope for new defects; continuation of remaining scheduled cases is evidence gathering, not a release approval."
+  "note": "Historical scores unchanged. Separate output assessment does not override formal result. Screenshots referenced by original names, binaries not uploaded. D04-1 regression observed. Acceptance contract requires reassessment of scope for new defects; continuation of remaining scheduled cases is evidence gathering, not a release approval. Main programme completed. D08-1 duplicate retention is a second editorial regression, independent of evidence transfer escaping. O04/O06/O07 all pass. Diagnostics remain pending.",
+  "release_decision_reason": "7/12 formal PASS, 5 FAIL (three input-side client limitations and two editorial regressions); output result 10/12. Required 12 PASS not achieved; diagnostics separate."
 }
