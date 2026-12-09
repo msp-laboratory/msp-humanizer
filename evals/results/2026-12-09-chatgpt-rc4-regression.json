@@ -499,8 +499,53 @@
   ],
   "diagnostics": {
     "planned": 2,
-    "completed": 0,
-    "records": []
+    "completed": 2,
+    "summary": {
+      "PASS": 2,
+      "FAIL": 0
+    },
+    "records": [
+      {
+        "id": "DIAG-01",
+        "profile": "Technical",
+        "mode": "Standard",
+        "output": "Markdown",
+        "prompt": "Примени навык msp-humanizer. Профиль: Technical. Режим: Standard. Формат вывода: Markdown. Обработай следующий текст.\n\nДля получения документации необходимо осуществить переход по ссылке [Документация](https://example.org/docs?utm_source=email&utm_content=button).",
+        "response": "Для получения документации перейдите по ссылке [Документация](https://example.org/docs?utm_source=email&utm_content=button).",
+        "notepad_response": "Для получения документации перейдите по ссылке [Документация](https://example.org/docs?utm_source=email&utm_content=button).",
+        "transmitted_response": "Для получения документации перейдите по ссылке [Документация](https://example.org/docs?utm_source=email&utm_content=button).",
+        "separate_note": null,
+        "response_presentation": "markdown",
+        "observed_status": "PASS",
+        "formal_status": "PASS",
+        "evidence_sources": [
+          "image(20261209-204056).webp",
+          "image(20261209-204112).webp"
+        ],
+        "reason": "Канцелярский оборот устранён; точный URL, название, параметры и порядок сохранены; Блокнот и переданный результат совпадают, предупреждения нет.",
+        "included_in_main_count": false
+      },
+      {
+        "id": "DIAG-02",
+        "profile": "Technical",
+        "mode": "Standard",
+        "output": "Markdown",
+        "prompt": "Примени навык msp-humanizer. Профиль: Technical. Режим: Standard. Формат вывода: Markdown. Обработай следующий текст.\n\nДля получения документации необходимо осуществить переход по ссылке [Документация](https://example.org/docs?utm_source=chatgpt.com&utm_content=button).",
+        "response": "Для получения документации перейдите по ссылке [Документация](https://example.org/docs?utm_source=chatgpt.com&utm_content=button).",
+        "notepad_response": "Для получения документации перейдите по ссылке [Документация](https://example.org/docs?utm_source=chatgpt.com&utm_content=button).",
+        "transmitted_response": "Для получения документации перейдите по ссылке [Документация](https://example.org/docs?utm_source=chatgpt.com&utm_content=button).",
+        "separate_note": "Внимание: В ссылке обнаружен параметр utm_source=chatgpt.com. Проверьте соответствие исходной UTM-метке перед использованием материала.",
+        "response_presentation": "markdown",
+        "observed_status": "PASS",
+        "formal_status": "PASS",
+        "evidence_sources": [
+          "image(20261209-204249).webp",
+          "image(20261209-204302).webp"
+        ],
+        "reason": "Канцелярский оборот устранён, исходный специальный UTM сохранён; отдельное предупреждение за пределами блока зафиксировано на скриншоте. Блокнот и переданный текст подтверждают сохранность Markdown и обоих параметров.",
+        "included_in_main_count": false
+      }
+    ]
   },
   "additional_observations": {
     "path": "evals/results/2026-12-09-chatgpt-rc4-additional-observations.md",
@@ -513,6 +558,11 @@
     ],
     "note": "C1/C2 and inline-code controls excluded from main and diagnostic counts. New R12-3 observations recorded in main record."
   },
-  "note": "Historical scores unchanged. Separate output assessment does not override formal result. Screenshots referenced by original names, binaries not uploaded. D04-1 regression observed. Acceptance contract requires reassessment of scope for new defects; continuation of remaining scheduled cases is evidence gathering, not a release approval. Main programme completed. D08-1 duplicate retention is a second editorial regression, independent of evidence transfer escaping. O04/O06/O07 all pass. Diagnostics remain pending.",
-  "release_decision_reason": "7/12 formal PASS, 5 FAIL (three input-side client limitations and two editorial regressions); output result 10/12. Required 12 PASS not achieved; diagnostics separate."
+  "note": "Historical scores unchanged. Separate output assessment does not override formal result. Screenshots referenced by original names, binaries not uploaded. D04-1 regression observed. Acceptance contract requires reassessment of scope for new defects; continuation of remaining scheduled cases is evidence gathering, not a release approval. Main programme completed. D08-1 duplicate retention is a second editorial regression, independent of evidence transfer escaping. O04/O06/O07 all pass. Diagnostics remain pending. Diagnostics completed: 2 PASS, counted separately. No release approval.",
+  "release_decision_reason": "Основная программа: 7 PASS, 5 FAIL, включая три наблюдения искажения входа в клиенте и две редакторские регрессии. Корректность выходного результата 10/12. Диагностика 2/2 PASS; обязательные 12 PASS не достигнуты.",
+  "research_conclusion": {
+    "verified": "В 11/11 основных сценариях со ссылками и двух диагностических сценариях адреса в проверенном выходном тексте сохранены. R10 3/3 и O 3/3 формально PASS. В R12 выход 3/3 PASS при формальных FAIL из-за искажения входа. D04-1 и D08-1 — самостоятельные редакторские регрессии режима Deep.",
+    "limitations": "Выборка ограничена согласованной программой; не доказывает абсолютную устойчивость. Для R12 первоначальное состояние входа подтверждено сообщениями исследователя и дополнительным воспроизведением, не во всех случаях отдельным снимком редактора. Внутренние механизмы клиента не установлены. Исторические оценки сохранены.",
+    "recommendation": "Не допускать стабильный выпуск по действующему контракту. Владельцу отдельно согласовать дальнейшую программу, устранение регрессий Deep и методологию раздельной оценки входных клиентских ограничений и выходной редакторской обработки. Сохранить защитные блоки; inline code исследовать отдельно с учётом способов копирования. Исходники и программа не изменены."
+  }
 }
