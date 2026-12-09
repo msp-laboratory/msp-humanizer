@@ -3,7 +3,7 @@
   "skill_source_sha": "8c899a41082e7f657994acac7d763cfe7fe6b19b",
   "baseline": "results/2026-12-08-chatgpt-rc1-blackbox.json",
   "baseline_sha": "59b62a344ac1a7ff110890373dc5051fc6dbcb56",
-  "scope": "proposed-one-time-continuation",
+  "scope": "one-time-continuation",
   "attempt_count": 12,
   "attempts": [
     {
