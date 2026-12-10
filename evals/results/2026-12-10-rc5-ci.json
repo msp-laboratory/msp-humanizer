@@ -1,0 +1,153 @@
+{
+  "version": "1.0.0-rc.5",
+  "source_sha": "9866a293f242743bb7aeaa729159647b21ac0022",
+  "source_tree": "7e23481393851eed7ae3a95745135d00418b58f3",
+  "workflow_run_id": 48401848586,
+  "technical_status": "PASS",
+  "functional_status": "NOT RUN in CI",
+  "actual_model_calls": 0,
+  "tests_total": 144,
+  "tests_passed": 144,
+  "package_verification": {
+    "status": "PASS",
+    "filename": "MSP-Humanizer-1.0.0-rc.5-Plugin.zip",
+    "bytes": 10220,
+    "sha256": "da1588af3865626f495016d441cf47436f85086626030389ef28ff51d8354598",
+    "method": "SHA-256 computed on actual local ZIP; matches Linux and macOS CI package hashes.",
+    "windows_hash_differs": true
+  },
+  "jobs": [
+    {
+      "job_id": 148653410564,
+      "revision": "4feea43385f15c5f0f30e1b2b1e9775bd0482ffd",
+      "os": "Linux-7.0.0-1020-azure-x86_64-with-glibc2.39",
+      "python": "3.13.18",
+      "technical_status": "PASS",
+      "functional_status": "NOT RUN",
+      "actual_model_calls": 0,
+      "suite": {
+        "cases": 84,
+        "attempts": 96,
+        "sha256": {
+          "cases.json": "66b917033c8f924f759c97e345306ba37e9bb6ac3747a6f379134cb07b954687",
+          "regression.json": "632091123e451ade1c84a620dbead045dba6b9f3eecb5a0db50a3165ee2b0d74",
+          "profile-mode.json": "9c11cb3a8777c87ab041ceda94877d01d6a44a5f148a6fac79ab9b0ae9f44071",
+          "release-cases.json": "2ac06c39e0a3ae2621eda01989919044d4b9ecb11d3f8db0bf1febd9eb00c619"
+        }
+      },
+      "checkout_bytes": {
+        "status": "PASS",
+        "files": 9
+      },
+      "tests": {
+        "run": 48,
+        "passed": 48,
+        "failures": 0,
+        "errors": 0,
+        "skipped": [],
+        "expected_failures": 0,
+        "unexpected_successes": 0
+      },
+      "packages": {
+        "build_package.py": {
+          "status": "PASS",
+          "sha256": "717e3ea2fac5d421e181090c8808946110ae3ab509288832408a7ca4effb6854",
+          "members": 3
+        },
+        "build_plugin.py": {
+          "status": "PASS",
+          "sha256": "da1588af3865626f495016d441cf47436f85086626030389ef28ff51d8354598",
+          "members": 5
+        }
+      }
+    },
+    {
+      "job_id": 148653411023,
+      "revision": "4feea43385f15c5f0f30e1b2b1e9775bd0482ffd",
+      "os": "macOS-15.8.3-arm64-arm-64bit-Mach-O",
+      "python": "3.13.17",
+      "technical_status": "PASS",
+      "functional_status": "NOT RUN",
+      "actual_model_calls": 0,
+      "suite": {
+        "cases": 84,
+        "attempts": 96,
+        "sha256": {
+          "cases.json": "66b917033c8f924f759c97e345306ba37e9bb6ac3747a6f379134cb07b954687",
+          "regression.json": "632091123e451ade1c84a620dbead045dba6b9f3eecb5a0db50a3165ee2b0d74",
+          "profile-mode.json": "9c11cb3a8777c87ab041ceda94877d01d6a44a5f148a6fac79ab9b0ae9f44071",
+          "release-cases.json": "2ac06c39e0a3ae2621eda01989919044d4b9ecb11d3f8db0bf1febd9eb00c619"
+        }
+      },
+      "checkout_bytes": {
+        "status": "PASS",
+        "files": 9
+      },
+      "tests": {
+        "run": 48,
+        "passed": 48,
+        "failures": 0,
+        "errors": 0,
+        "skipped": [],
+        "expected_failures": 0,
+        "unexpected_successes": 0
+      },
+      "packages": {
+        "build_package.py": {
+          "status": "PASS",
+          "sha256": "717e3ea2fac5d421e181090c8808946110ae3ab509288832408a7ca4effb6854",
+          "members": 3
+        },
+        "build_plugin.py": {
+          "status": "PASS",
+          "sha256": "da1588af3865626f495016d441cf47436f85086626030389ef28ff51d8354598",
+          "members": 5
+        }
+      }
+    },
+    {
+      "job_id": 148653411154,
+      "revision": "4feea43385f15c5f0f30e1b2b1e9775bd0482ffd",
+      "os": "Windows-2025Server-10.0.26100-SP0",
+      "python": "3.13.17",
+      "technical_status": "PASS",
+      "functional_status": "NOT RUN",
+      "actual_model_calls": 0,
+      "suite": {
+        "cases": 84,
+        "attempts": 96,
+        "sha256": {
+          "cases.json": "66b917033c8f924f759c97e345306ba37e9bb6ac3747a6f379134cb07b954687",
+          "regression.json": "632091123e451ade1c84a620dbead045dba6b9f3eecb5a0db50a3165ee2b0d74",
+          "profile-mode.json": "9c11cb3a8777c87ab041ceda94877d01d6a44a5f148a6fac79ab9b0ae9f44071",
+          "release-cases.json": "2ac06c39e0a3ae2621eda01989919044d4b9ecb11d3f8db0bf1febd9eb00c619"
+        }
+      },
+      "checkout_bytes": {
+        "status": "PASS",
+        "files": 9
+      },
+      "tests": {
+        "run": 48,
+        "passed": 48,
+        "failures": 0,
+        "errors": 0,
+        "skipped": [],
+        "expected_failures": 0,
+        "unexpected_successes": 0
+      },
+      "packages": {
+        "build_package.py": {
+          "status": "PASS",
+          "sha256": "bbed7568d912953680aab9b1db8eaf5c003199bcc1eb5076985d0e64baeb44be",
+          "members": 3
+        },
+        "build_plugin.py": {
+          "status": "PASS",
+          "sha256": "41e4f151a30911b78c442fc8940aee6d981ff41c27e5cecc53e6f6dac275c4fe",
+          "members": 5
+        }
+      }
+    }
+  ]
+}
