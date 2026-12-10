@@ -46,10 +46,10 @@ def build_twice():
             archives = output if plugin else [p / "msp-humanizer.zip" for p in output]
             check(archives[0].read_bytes() == archives[1].read_bytes(), "Nonreproducible archive")
             if plugin:
-                mapping = {p: p for p in ("plugin.json", ".codex-plugin/plugin.json")}
+                mapping = {p: p for p in ("plugin.json", ".codex-plugin/plugin.json", "LICENSE")}
                 mapping.update({"skills/msp-humanizer/" + p: p for p in SKILL})
             else:
-                mapping = {"msp-humanizer/" + p: p for p in SKILL}
+                mapping = {"msp-humanizer/" + p: p for p in (*SKILL, "LICENSE")}
             for path in archives:
                 verify_zip(path, mapping)
             # Existing output is deliberately refused by both builders.
@@ -77,7 +77,7 @@ def main():
         # Compare checkout bytes with Git objects (not platform-normalized text).
         # When running from an unpacked source archive, Git provenance is absent.
         if (ROOT / ".git").exists():
-            canonical = list(SKILL) + ["plugin.json", ".codex-plugin/plugin.json"] + [
+            canonical = list(SKILL) + ["plugin.json", ".codex-plugin/plugin.json", "LICENSE"] + [
                 "evals/" + name for name in runner.SETS]
             for rel in canonical:
                 raw = subprocess.check_output(["git", "show", "HEAD:" + rel], cwd=ROOT, timeout=30)

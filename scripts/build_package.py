@@ -7,7 +7,7 @@ import zipfile
 
 ROOT = Path(__file__).resolve().parents[1]
 NAME = "msp-humanizer"
-FILES = ("SKILL.md", "references/rules.md", "references/profiles.md")
+FILES = ("SKILL.md", "references/rules.md", "references/profiles.md", "LICENSE")
 
 def sha256(data):
     return hashlib.sha256(data).hexdigest()
