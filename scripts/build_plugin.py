@@ -1,4 +1,4 @@
-"""Build the private OpenAI plugin from the canonical Humanizer sources."""
+"""Build the OpenAI plugin from the canonical Humanizer sources."""
 import argparse
 import hashlib
 import json
@@ -12,6 +12,10 @@ SKILL_FILES = ("SKILL.md", "references/rules.md", "references/profiles.md")
 
 def build(output):
     files = {path: (ROOT / path).read_bytes() for path in MANIFESTS}
+    license_path = ROOT / "LICENSE"
+    if license_path.is_symlink():
+        raise ValueError("Symlink in source: LICENSE")
+    files["LICENSE"] = license_path.read_bytes()
     manifests = [json.loads(files[path]) for path in MANIFESTS]
     for key in ("name", "version", "description", "author", "repository"):
         if manifests[0][key] != manifests[1][key]:

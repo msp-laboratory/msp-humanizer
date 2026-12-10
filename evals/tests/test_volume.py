@@ -42,7 +42,7 @@ def simulated_launch(client, argv, work, prompt, capture, timeout):
 
 
 class VolumeTests(unittest.TestCase):
-    def test_all_480_synthetic_captures(self):
+    def test_full_suite_synthetic_captures(self):
         jobs, _ = runner.plan()
         for client in execute.CLIENTS:
             with self.subTest(client=client), tempfile.TemporaryDirectory() as tmp:
@@ -59,12 +59,12 @@ class VolumeTests(unittest.TestCase):
                         receipt = execute.execute(out,job["id"],client,"fixture-model",runner.ROOT.parent,10,True)
                         self.assertEqual(receipt["status"],"CAPTURED",receipt)
                 report = runner.report(out)
-                self.assertEqual(len(report["records"]),80)
-                self.assertEqual(len({r["session_id"] for r in report["records"]}),80)
-                self.assertEqual(report["summary"],{"PASS":0,"FAIL":0,"BLOCKED":80,"SKIPPED":0,"NOT RUN":0})
+                self.assertEqual(len(report["records"]),runner.ATTEMPT_COUNT)
+                self.assertEqual(len({r["session_id"] for r in report["records"]}),runner.ATTEMPT_COUNT)
+                self.assertEqual(report["summary"],{"PASS":0,"FAIL":0,"BLOCKED":runner.ATTEMPT_COUNT,"SKIPPED":0,"NOT RUN":0})
                 self.assertTrue(all(r["reason"]=="Independent review missing" for r in report["records"]))
                 self.assertEqual(report["gate"],"NO-GO")
-                print(f"\n{client}: 80/80 synthetic captures; 80 BLOCKED without independent review; NO-GO",flush=True)
+                print(f"\n{client}: {runner.ATTEMPT_COUNT}/{runner.ATTEMPT_COUNT} synthetic captures; {runner.ATTEMPT_COUNT} BLOCKED without independent review; NO-GO",flush=True)
 
 
 if __name__ == "__main__":

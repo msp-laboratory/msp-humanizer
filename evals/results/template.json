@@ -1,5 +1,5 @@
 {
-  "skill_version": "0.1.0",
+  "skill_version": "1.0.0-rc.1",
   "skill_source_sha": null,
   "eval_source_sha": null,
   "release_id": null,
@@ -32,5 +32,6 @@
   },
   "note": "Шаблон: records заполняется фактическими записями. record_schema — пример полей, не результат. Суммы относятся только к records.",
   "run_kind": null,
-  "execution_mode": null
+  "execution_mode": null,
+  "reasoning_effort": null
 }

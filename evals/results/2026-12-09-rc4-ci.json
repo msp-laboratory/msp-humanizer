@@ -1,0 +1,143 @@
+{
+  "version": "1.0.0-rc.4",
+  "source_sha": "8c899a41082e7f657994acac7d763cfe7fe6b19b",
+  "source_tree": "1e63ff855a3ab3c2b857e4865daa5a8bd6172136",
+  "workflow_run_id": 48245737488,
+  "technical_status": "PASS",
+  "functional_status": "NOT RUN",
+  "release_decision": "NO-GO",
+  "jobs": [
+    {
+      "job_id": 148103632329,
+      "revision": "f30279f1c994211c8a0624019b5b996ce45e6998",
+      "os": "Windows-2025Server-10.0.26100-SP0",
+      "python": "3.13.17",
+      "technical_status": "PASS",
+      "functional_status": "NOT RUN",
+      "actual_model_calls": 0,
+      "suite": {
+        "cases": 84,
+        "attempts": 96,
+        "sha256": {
+          "cases.json": "66b917033c8f924f759c97e345306ba37e9bb6ac3747a6f379134cb07b954687",
+          "regression.json": "632091123e451ade1c84a620dbead045dba6b9f3eecb5a0db50a3165ee2b0d74",
+          "profile-mode.json": "9c11cb3a8777c87ab041ceda94877d01d6a44a5f148a6fac79ab9b0ae9f44071",
+          "release-cases.json": "2ac06c39e0a3ae2621eda01989919044d4b9ecb11d3f8db0bf1febd9eb00c619"
+        }
+      },
+      "checkout_bytes": {
+        "status": "PASS",
+        "files": 9
+      },
+      "tests": {
+        "run": 48,
+        "passed": 48,
+        "failures": 0,
+        "errors": 0,
+        "skipped": [],
+        "expected_failures": 0,
+        "unexpected_successes": 0
+      },
+      "packages": {
+        "build_package.py": {
+          "status": "PASS",
+          "sha256": "003809b8efbc054c6a94d23c7c64843e1d1236df30706991ac25c9af0f8c7c6e",
+          "members": 3
+        },
+        "build_plugin.py": {
+          "status": "PASS",
+          "sha256": "435715f8240c210e7fa8aa345ca2a228599728deed3b5066ce867e949b2a25f3",
+          "members": 5
+        }
+      }
+    },
+    {
+      "job_id": 148103632815,
+      "revision": "f30279f1c994211c8a0624019b5b996ce45e6998",
+      "os": "macOS-15.8.2-arm64-arm-64bit-Mach-O",
+      "python": "3.13.17",
+      "technical_status": "PASS",
+      "functional_status": "NOT RUN",
+      "actual_model_calls": 0,
+      "suite": {
+        "cases": 84,
+        "attempts": 96,
+        "sha256": {
+          "cases.json": "66b917033c8f924f759c97e345306ba37e9bb6ac3747a6f379134cb07b954687",
+          "regression.json": "632091123e451ade1c84a620dbead045dba6b9f3eecb5a0db50a3165ee2b0d74",
+          "profile-mode.json": "9c11cb3a8777c87ab041ceda94877d01d6a44a5f148a6fac79ab9b0ae9f44071",
+          "release-cases.json": "2ac06c39e0a3ae2621eda01989919044d4b9ecb11d3f8db0bf1febd9eb00c619"
+        }
+      },
+      "checkout_bytes": {
+        "status": "PASS",
+        "files": 9
+      },
+      "tests": {
+        "run": 48,
+        "passed": 48,
+        "failures": 0,
+        "errors": 0,
+        "skipped": [],
+        "expected_failures": 0,
+        "unexpected_successes": 0
+      },
+      "packages": {
+        "build_package.py": {
+          "status": "PASS",
+          "sha256": "3a4e2c8950b9dd9ddfdf53cae61fb857c2a4c89d600f30f4e7c359c338e645dd",
+          "members": 3
+        },
+        "build_plugin.py": {
+          "status": "PASS",
+          "sha256": "f8adb22e465d3e2b8820a5fe9d966e334871fe430a7e95dd71493752a6e5d23a",
+          "members": 5
+        }
+      }
+    },
+    {
+      "job_id": 148103632833,
+      "revision": "f30279f1c994211c8a0624019b5b996ce45e6998",
+      "os": "Linux-7.0.0-1020-azure-x86_64-with-glibc2.39",
+      "python": "3.13.18",
+      "technical_status": "PASS",
+      "functional_status": "NOT RUN",
+      "actual_model_calls": 0,
+      "suite": {
+        "cases": 84,
+        "attempts": 96,
+        "sha256": {
+          "cases.json": "66b917033c8f924f759c97e345306ba37e9bb6ac3747a6f379134cb07b954687",
+          "regression.json": "632091123e451ade1c84a620dbead045dba6b9f3eecb5a0db50a3165ee2b0d74",
+          "profile-mode.json": "9c11cb3a8777c87ab041ceda94877d01d6a44a5f148a6fac79ab9b0ae9f44071",
+          "release-cases.json": "2ac06c39e0a3ae2621eda01989919044d4b9ecb11d3f8db0bf1febd9eb00c619"
+        }
+      },
+      "checkout_bytes": {
+        "status": "PASS",
+        "files": 9
+      },
+      "tests": {
+        "run": 48,
+        "passed": 48,
+        "failures": 0,
+        "errors": 0,
+        "skipped": [],
+        "expected_failures": 0,
+        "unexpected_successes": 0
+      },
+      "packages": {
+        "build_package.py": {
+          "status": "PASS",
+          "sha256": "3a4e2c8950b9dd9ddfdf53cae61fb857c2a4c89d600f30f4e7c359c338e645dd",
+          "members": 3
+        },
+        "build_plugin.py": {
+          "status": "PASS",
+          "sha256": "f8adb22e465d3e2b8820a5fe9d966e334871fe430a7e95dd71493752a6e5d23a",
+          "members": 5
+        }
+      }
+    }
+  ]
+}

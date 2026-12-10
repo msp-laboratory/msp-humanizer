@@ -5,6 +5,8 @@ on:
     paths:
       - '.gitattributes'
       - 'evals/**'
+      - '!evals/results/**'
+      - '!evals/**/*.md'
       - 'scripts/**'
       - 'SKILL.md'
       - 'references/**'
@@ -16,6 +18,8 @@ on:
     paths:
       - '.gitattributes'
       - 'evals/**'
+      - '!evals/results/**'
+      - '!evals/**/*.md'
       - 'scripts/**'
       - 'SKILL.md'
       - 'references/**'

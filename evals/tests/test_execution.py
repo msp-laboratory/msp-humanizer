@@ -111,7 +111,7 @@ class ExecutionTests(unittest.TestCase):
                 self.assertEqual(record["reason"], "Independent review missing")
                 self.assertEqual(record["session_id"], receipt["session_id"])
                 self.assertEqual(report["summary"]["BLOCKED"], 1)
-                self.assertEqual(report["summary"]["NOT RUN"], 79)
+                self.assertEqual(report["summary"]["NOT RUN"], runner.ATTEMPT_COUNT - 1)
                 self.assertEqual(report["gate"], "NO-GO")
 
     def test_missing_executable(self):

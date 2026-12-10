@@ -10,5 +10,11 @@
   "actions": "NOT RUN",
   "invocation": "NOT RUN",
   "reason": null,
-  "literal_resolution": null
+  "literal_resolution": null,
+  "output": "NOT RUN",
+  "response_kind": null,
+  "session_evidence": null,
+  "response_evidence_sufficient": null,
+  "platform_diagnostics": null,
+  "evidence_sources": []
 }

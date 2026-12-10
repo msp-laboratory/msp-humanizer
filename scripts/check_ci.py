@@ -46,10 +46,10 @@ def build_twice():
             archives = output if plugin else [p / "msp-humanizer.zip" for p in output]
             check(archives[0].read_bytes() == archives[1].read_bytes(), "Nonreproducible archive")
             if plugin:
-                mapping = {p: p for p in ("plugin.json", ".codex-plugin/plugin.json")}
+                mapping = {p: p for p in ("plugin.json", ".codex-plugin/plugin.json", "LICENSE")}
                 mapping.update({"skills/msp-humanizer/" + p: p for p in SKILL})
             else:
-                mapping = {"msp-humanizer/" + p: p for p in SKILL}
+                mapping = {"msp-humanizer/" + p: p for p in (*SKILL, "LICENSE")}
             for path in archives:
                 verify_zip(path, mapping)
             # Existing output is deliberately refused by both builders.
@@ -71,13 +71,13 @@ def main():
     try:
         cases, hashes = runner.suite()
         jobs, _ = runner.plan()
-        check(len(cases) == 68 and len(jobs) == 80, "Suite count mismatch")
-        check(len({j["id"] for j in jobs}) == 80, "Duplicate jobs")
+        check(len(cases) == runner.CASE_COUNT and len(jobs) == runner.ATTEMPT_COUNT, "Suite count mismatch")
+        check(len({j["id"] for j in jobs}) == runner.ATTEMPT_COUNT, "Duplicate jobs")
         report["suite"] = {"cases": len(cases), "attempts": len(jobs), "sha256": hashes}
         # Compare checkout bytes with Git objects (not platform-normalized text).
         # When running from an unpacked source archive, Git provenance is absent.
         if (ROOT / ".git").exists():
-            canonical = list(SKILL) + ["plugin.json", ".codex-plugin/plugin.json"] + [
+            canonical = list(SKILL) + ["plugin.json", ".codex-plugin/plugin.json", "LICENSE"] + [
                 "evals/" + name for name in runner.SETS]
             for rel in canonical:
                 raw = subprocess.check_output(["git", "show", "HEAD:" + rel], cwd=ROOT, timeout=30)
@@ -96,7 +96,7 @@ def main():
                            "expected_failures": len(result.expectedFailures),
                            "unexpected_successes": len(result.unexpectedSuccesses)}
         check(result.wasSuccessful(), "Unit test failures")
-        check(result.testsRun >= 38, "Unexpected test count")
+        check(result.testsRun >= 48, "Unexpected test count")
         check(not result.expectedFailures and not result.unexpectedSuccesses, "Unexpected expected-failure results")
         check(not result.skipped, "Unexpected test skips on any OS")
         report["packages"] = build_twice()

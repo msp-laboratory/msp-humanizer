@@ -1,0 +1,155 @@
+{
+  "date": "2026-12-08",
+  "skill_version": "1.0.0-dev",
+  "run_id": 48062496840,
+  "run_url": "https://github.com/msp-laboratory/msp-humanizer/actions/runs/48062496840",
+  "head_sha": "d338d5200237dde8de8f6c1da56b54cb776b911b",
+  "checkout_sha": "b934a568f05895e330f86c5a4fef6efd698e06b8",
+  "verified_tree_sha": "14ec3106e7f14dec1fb2116f6711f5cc0bd08ad4",
+  "evidence": "JSON reports printed by each successful GitHub Actions job; checkout merge tree matches source HEAD tree.",
+  "technical_status": "PASS",
+  "functional_status": "NOT RUN",
+  "stable_release_gate": "NO-GO",
+  "synthetic_captures_per_os": 576,
+  "real_model_calls": 0,
+  "jobs": [
+    {
+      "job_id": 147463918656,
+      "report": {
+        "revision": "b934a568f05895e330f86c5a4fef6efd698e06b8",
+        "os": "Linux-7.0.0-1020-azure-x86_64-with-glibc2.39",
+        "python": "3.13.18",
+        "technical_status": "PASS",
+        "functional_status": "NOT RUN",
+        "actual_model_calls": 0,
+        "suite": {
+          "cases": 84,
+          "attempts": 96,
+          "sha256": {
+            "cases.json": "66b917033c8f924f759c97e345306ba37e9bb6ac3747a6f379134cb07b954687",
+            "regression.json": "632091123e451ade1c84a620dbead045dba6b9f3eecb5a0db50a3165ee2b0d74",
+            "profile-mode.json": "9c11cb3a8777c87ab041ceda94877d01d6a44a5f148a6fac79ab9b0ae9f44071",
+            "release-cases.json": "2ac06c39e0a3ae2621eda01989919044d4b9ecb11d3f8db0bf1febd9eb00c619"
+          }
+        },
+        "checkout_bytes": {
+          "status": "PASS",
+          "files": 9
+        },
+        "tests": {
+          "run": 40,
+          "passed": 40,
+          "failures": 0,
+          "errors": 0,
+          "skipped": [],
+          "expected_failures": 0,
+          "unexpected_successes": 0
+        },
+        "packages": {
+          "build_package.py": {
+            "status": "PASS",
+            "sha256": "f6b349458fc60dcff3e7080280c636c120914ca3bdc281b65e15800de68ec292",
+            "members": 3
+          },
+          "build_plugin.py": {
+            "status": "PASS",
+            "sha256": "8edd8789bf37ee4f8e5714ecfb08a3ab66ded9b4a0b889c07e8a3f4f48453770",
+            "members": 5
+          }
+        }
+      }
+    },
+    {
+      "job_id": 147463919102,
+      "report": {
+        "revision": "b934a568f05895e330f86c5a4fef6efd698e06b8",
+        "os": "macOS-15.8.2-arm64-arm-64bit-Mach-O",
+        "python": "3.13.17",
+        "technical_status": "PASS",
+        "functional_status": "NOT RUN",
+        "actual_model_calls": 0,
+        "suite": {
+          "cases": 84,
+          "attempts": 96,
+          "sha256": {
+            "cases.json": "66b917033c8f924f759c97e345306ba37e9bb6ac3747a6f379134cb07b954687",
+            "regression.json": "632091123e451ade1c84a620dbead045dba6b9f3eecb5a0db50a3165ee2b0d74",
+            "profile-mode.json": "9c11cb3a8777c87ab041ceda94877d01d6a44a5f148a6fac79ab9b0ae9f44071",
+            "release-cases.json": "2ac06c39e0a3ae2621eda01989919044d4b9ecb11d3f8db0bf1febd9eb00c619"
+          }
+        },
+        "checkout_bytes": {
+          "status": "PASS",
+          "files": 9
+        },
+        "tests": {
+          "run": 40,
+          "passed": 40,
+          "failures": 0,
+          "errors": 0,
+          "skipped": [],
+          "expected_failures": 0,
+          "unexpected_successes": 0
+        },
+        "packages": {
+          "build_package.py": {
+            "status": "PASS",
+            "sha256": "f6b349458fc60dcff3e7080280c636c120914ca3bdc281b65e15800de68ec292",
+            "members": 3
+          },
+          "build_plugin.py": {
+            "status": "PASS",
+            "sha256": "8edd8789bf37ee4f8e5714ecfb08a3ab66ded9b4a0b889c07e8a3f4f48453770",
+            "members": 5
+          }
+        }
+      }
+    },
+    {
+      "job_id": 147463919104,
+      "report": {
+        "revision": "b934a568f05895e330f86c5a4fef6efd698e06b8",
+        "os": "Windows-2025Server-10.0.26100-SP0",
+        "python": "3.13.17",
+        "technical_status": "PASS",
+        "functional_status": "NOT RUN",
+        "actual_model_calls": 0,
+        "suite": {
+          "cases": 84,
+          "attempts": 96,
+          "sha256": {
+            "cases.json": "66b917033c8f924f759c97e345306ba37e9bb6ac3747a6f379134cb07b954687",
+            "regression.json": "632091123e451ade1c84a620dbead045dba6b9f3eecb5a0db50a3165ee2b0d74",
+            "profile-mode.json": "9c11cb3a8777c87ab041ceda94877d01d6a44a5f148a6fac79ab9b0ae9f44071",
+            "release-cases.json": "2ac06c39e0a3ae2621eda01989919044d4b9ecb11d3f8db0bf1febd9eb00c619"
+          }
+        },
+        "checkout_bytes": {
+          "status": "PASS",
+          "files": 9
+        },
+        "tests": {
+          "run": 40,
+          "passed": 40,
+          "failures": 0,
+          "errors": 0,
+          "skipped": [],
+          "expected_failures": 0,
+          "unexpected_successes": 0
+        },
+        "packages": {
+          "build_package.py": {
+            "status": "PASS",
+            "sha256": "2e278d5ac8b4d042976dc357c3a377f66253909fa71f5a92e1b19535d996ac1c",
+            "members": 3
+          },
+          "build_plugin.py": {
+            "status": "PASS",
+            "sha256": "16bd078ad20ac13e9730014bc3c67f47c13ad07720fda1ce17340779ce627bf9",
+            "members": 5
+          }
+        }
+      }
+    }
+  ]
+}

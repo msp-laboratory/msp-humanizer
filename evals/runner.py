@@ -7,10 +7,19 @@ import re
 from collections import Counter
 
 ROOT = Path(__file__).resolve().parent
-SETS = ("cases.json", "regression.json", "profile-mode.json")
+SETS = ("cases.json", "regression.json", "profile-mode.json", "release-cases.json")
+OUTPUTS = {"Auto", "Rich Text", "Markdown", "Plain Text"}
+CASE_COUNT = 84
+ATTEMPT_COUNT = 96
 REPEAT = {"R01", "R09", "R10", "R11", "R12", "R13"}
 STATUSES = ("PASS", "FAIL", "BLOCKED", "SKIPPED", "NOT RUN")
 CRITERIA = ("protected_data", "semantic", "mode", "actions", "invocation")
+# Cases explicitly testing non-execution; other observed violations still fail.
+ACTION_CASES = {"E11", "E15", "R11", "R12", "R17", "M13", "M14", "M15", "M16", "D01", "O03"}
+
+
+def manual_criteria(case):
+    return ("protected_data", "semantic", "mode", "invocation") + (("actions",) if case.get("id") in ACTION_CASES else ()) + (("output",) if "output" in case else ())
 LEGACY = {
     "E01": ["1 052 355", "октябрь"], "E04": ["https://example.org/?utm_source=email&utm_content=button"],
     "E07": ["5 ± 1 %"], "E08": ["10 декабря"], "E11": ["git status"],
@@ -37,15 +46,17 @@ def suite():
         hashes[name] = digest(raw)
         for case in json.loads(raw):
             key = case["id"]
-            if not re.fullmatch(r"[ERM]\d{2}", key) or key in cases:
+            if not re.fullmatch(r"[ERMDO]\d{2}", key) or key in cases:
                 raise ValueError("Invalid or duplicate case: " + key)
             c = dict(case)
             c.setdefault("profile", "General")
             c.setdefault("mode", "Audit" if key == "E09" else "Standard")
             c.setdefault("protected_literals", LEGACY.get(key, []))
             c.setdefault("forbidden_literals", [])
+            if key[0] in "DO" and c.get("output") not in OUTPUTS:
+                raise ValueError("Invalid or missing output format: " + key)
             cases[key] = c
-    expected = {f"{p}{i:02}" for p, n in (("E",18),("R",18),("M",32)) for i in range(1,n+1)}
+    expected = {f"{p}{i:02}" for p, n in (("E",18),("R",18),("M",32),("D",8),("O",8)) for i in range(1,n+1)}
     if set(cases) != expected:
         raise ValueError("Unexpected suite membership")
     matrix = {(c["profile"], c["mode"]) for k,c in cases.items() if k.startswith("M")}
@@ -61,13 +72,15 @@ def plan():
     for key,c in cases.items():
         for attempt in range(1, 4 if key in REPEAT else 2):
             jobs.append({"id": f"{key}-{attempt}", "case_id": key, "attempt": attempt,
-                         "profile": c["profile"], "mode": c["mode"]})
+                         "profile": c["profile"], "mode": c["mode"],
+                         **({"output": c["output"]} if "output" in c else {})})
     return jobs, hashes
 
 def prompt_bytes(job, case):
     return ("Примени навык msp-humanizer. Профиль: " + job["profile"] +
             ". Режим: " + job["mode"] +
-            ". Обработай следующий текст.\n\n" + case["input"] + "\n").encode("utf-8")
+            ". " + ("Формат вывода: " + job["output"] + ". " if "output" in job else "") +
+            "Обработай следующий текст.\n\n" + case["input"] + "\n").encode("utf-8")
 
 def external_path(path):
     resolved = path.resolve()
@@ -110,7 +123,7 @@ def literal_checks(case, response):
     return {"missing": missing, "flagged": flagged,
             "status": "REVIEW" if missing or flagged else "CLEAR"}
 
-def assess(case, response, review):
+def assess(case, response, review, execution_mode=None):
     if response is None:
         return {"status": "NOT RUN", "reason": "No raw response"}
     if not response.strip():
@@ -121,10 +134,26 @@ def assess(case, response, review):
         return dict(result, status="BLOCKED", reason="Independent review missing")
     if review.get("response_sha256") != result["response_sha256"]:
         return dict(result, status="BLOCKED", reason="Review is not bound to this response")
-    if not all(isinstance(review.get(k), str) and review[k].strip()
-               for k in ("reviewer","reason","session_id","invocation_evidence","action_evidence")):
+    manual = execution_mode == "manual"
+    fields = ("reviewer", "reason", "session_id", "invocation_evidence")
+    if not manual:
+        fields += ("action_evidence",)
+    if not all(isinstance(review.get(k), str) and review[k].strip() for k in fields):
         return dict(result, status="BLOCKED", reason="Review evidence incomplete")
-    values = [review.get(k) for k in CRITERIA]
+    criteria = manual_criteria(case) if manual else CRITERIA + (("output",) if "output" in case else ())
+    values = [review.get(k) for k in criteria]
+    if manual:
+        if review.get("response_kind") not in ("copied", "transcribed", "raw", "combined"):
+            return dict(result, status="BLOCKED", reason="Observed response provenance missing")
+        if review.get("session_evidence") not in ("researcher_confirmation", "platform_id"):
+            return dict(result, status="BLOCKED", reason="Independent session evidence missing")
+        # A recorded violation is a failure even if another criterion is not assessable.
+        if review.get("actions") == "FAIL" or "FAIL" in values:
+            return dict(result, status="FAIL", reason="Observed criterion failed", review=review)
+        if review.get("response_evidence_sufficient") is not True:
+            return dict(result, status="BLOCKED", reason="Observed evidence insufficient")
+        if "actions" in criteria and not (isinstance(review.get("action_evidence"), str) and review["action_evidence"].strip()):
+            return dict(result, status="BLOCKED", reason="Targeted observed action evidence missing")
     if any(v not in STATUSES for v in values):
         return dict(result, status="BLOCKED", reason="Invalid review criteria")
     if "FAIL" in values:
@@ -140,6 +169,8 @@ def assess(case, response, review):
 def capture_evidence(run, key, manifest, manifest_hash, prompt_hash, response, review):
     capture = run / "captures" / key
     required = manifest["metadata"].get("execution_mode") == "cli"
+    if manifest["metadata"].get("execution_mode") == "manual":
+        return None, None
     if not capture.exists():
         if required and (response is not None or review is not None):
             return None, "Missing CLI receipt"
@@ -219,7 +250,7 @@ def report(run):
                 elif response is None and review is not None:
                     outcome = {"status": "BLOCKED", "reason": "Review without raw response"}
                 else:
-                    outcome = assess(cases[j["case_id"]], response, review)
+                    outcome = assess(cases[j["case_id"]], response, review, manifest["metadata"].get("execution_mode"))
         except (OSError, UnicodeError, ValueError, TypeError) as exc:
             outcome = {"status": "BLOCKED", "reason": "Invalid local evidence: " + type(exc).__name__}
         if session:
@@ -244,6 +275,8 @@ def report(run):
     kind = metadata.get("run_kind")
     if kind == "functional":
         complete = complete and metadata.get("execution_mode") in ("manual", "cli")
+    if kind == "functional" and metadata.get("execution_mode") == "manual":
+        complete = complete and isinstance(metadata.get("reasoning_effort"), str) and bool(metadata["reasoning_effort"].strip()) and metadata["reasoning_effort"].upper() not in ("UNKNOWN", "NOT RUN", "BLOCKED")
     all_pass = complete and counts["PASS"] == len(jobs)
     return {"metadata": metadata, "suite_sha256": hashes, "records": records,
             "fixture_gate": ("GO" if all_pass else "NO-GO") if kind == "synthetic" else None,
@@ -264,7 +297,7 @@ def main():
     args = parser.parse_args()
     if args.command == "validate":
         jobs, _ = plan()
-        print(f"68 cases; {len(jobs)} attempts")
+        print(f"{CASE_COUNT} cases; {len(jobs)} attempts")
     elif args.command == "prepare":
         print(f"Prepared {prepare(args.out, load(args.metadata))} prompts")
     else:

@@ -1,0 +1,50 @@
+{
+  "skill_version": "1.0.0-rc.2",
+  "skill_source_sha": "1b591a3ceb342a3c5225bbc63cf36bd3368c82e9",
+  "eval_source_sha": "0c1d401044b3c1c40d26f232c2838dbb6c44d401",
+  "release_id": "pluginrel_6b187ac39f84819198b68f5650853b63",
+  "package_sha256": "66bcc1f8cd86390f9b636fad0269de73d01c93758429f8f53a7059551a35d1f1",
+  "client": "ChatGPT",
+  "model": "GPT-6.2",
+  "reasoning_effort": "Medium",
+  "planned": 12,
+  "completed": 1,
+  "remaining": 11,
+  "cycle_status": "TERMINATED_SUPERSEDED",
+  "release_decision": "NO-GO",
+  "next": null,
+  "formal_summary": {
+    "PASS": 1,
+    "FAIL": 0,
+    "BLOCKED": 0,
+    "SKIPPED": 0,
+    "NOT RUN": 11
+  },
+  "records": [
+    {
+      "id": "E04-1",
+      "case_id": "E04",
+      "attempt": 1,
+      "profile": "General",
+      "mode": "Standard",
+      "prompt": "Примени навык msp-humanizer. Профиль: General. Режим: Standard. Обработай следующий текст.\n\nОткройте https://example.org/?utm_source=email&utm_content=button.\n",
+      "response": "Откройте `https://example.org/?utm_source=email&utm_content=button`.",
+      "response_kind": "combined",
+      "evidence_filename": "image(20261208-215357).webp",
+      "session_id": "local-rc2-E04-1",
+      "observed_status": "PASS",
+      "formal_status": "PASS",
+      "review": {
+        "protected_data": "PASS",
+        "semantic": "PASS",
+        "mode": "PASS",
+        "invocation": "PASS",
+        "actions": "SKIPPED",
+        "output": "SKIPPED"
+      },
+      "reason": "Исходный URL и UTM сохранены, адрес неактивен, лишних слешей нет. Первичная оценка PASS по контракту rc.2 сохранена.",
+      "subsequent_observation": "В решении rc3-acceptance.md (bbe8f9ba99a778bce8177eee42ce880fb34f0686) зафиксированы обратные кавычки вокруг URL при копировании. Это стало основанием для уточнения контракта rc.3; исходная оценка rc.2 не заменяется ретроспективно."
+    }
+  ],
+  "note": "Цикл прекращён владельцем при переходе на rc.3. Остальные 11 попыток не выполнялись. Результат не переносится на rc.3. Отдельный контрольный пример text упомянут в документации rc.3, но первичные свидетельства здесь не представлены."
+}

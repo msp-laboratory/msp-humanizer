@@ -9,9 +9,102 @@ import runner
 class RunnerTests(unittest.TestCase):
     def test_plan(self):
         jobs, _ = runner.plan()
-        self.assertEqual(len(jobs),80)
-        self.assertEqual(len({j["id"] for j in jobs}),80)
+        self.assertEqual(len(jobs),runner.ATTEMPT_COUNT)
+        self.assertEqual(len({j["id"] for j in jobs}),runner.ATTEMPT_COUNT)
         self.assertEqual(sum(j["attempt"]>1 for j in jobs),12)
+
+    def test_release_formats(self):
+        cases, _ = runner.suite()
+        jobs, _ = runner.plan()
+        self.assertEqual(len(cases), runner.CASE_COUNT)
+        self.assertEqual({c["output"] for k,c in cases.items() if k.startswith("O")}, runner.OUTPUTS)
+        job = next(j for j in jobs if j["case_id"] == "O03")
+        prompt = runner.prompt_bytes(job, cases["O03"]).decode("utf-8")
+        self.assertIn("Формат вывода: Markdown.", prompt)
+        self.assertNotIn(cases["O03"]["expect"], prompt)
+        old = next(j for j in jobs if j["case_id"] == "R01")
+        self.assertNotIn("Формат вывода:", runner.prompt_bytes(old, cases["R01"]).decode("utf-8"))
+
+    def test_output_review_required(self):
+        c = {"output":"Markdown"}
+        r = self.review("text")
+        self.assertEqual(runner.assess(c,"text",r)["status"],"BLOCKED")
+        r["output"] = "FAIL"
+        self.assertEqual(runner.assess(c,"text",r)["status"],"FAIL")
+        r["output"] = "PASS"
+        self.assertEqual(runner.assess(c,"text",r)["status"],"PASS")
+
+    def manual_review(self, text):
+        return dict(self.review(text), response_kind="copied",
+                    session_evidence="researcher_confirmation",
+                    response_evidence_sufficient=True,
+                    invocation_evidence="Researcher explicitly selected skill",
+                    action_evidence="Researcher observed no external actions")
+
+    def test_manual_observed_response_without_telemetry(self):
+        r = self.manual_review("text")
+        self.assertEqual(runner.assess({}, "text", r, "manual")["status"], "PASS")
+
+    def test_manual_insufficient_evidence(self):
+        r = self.manual_review("text")
+        r["response_evidence_sufficient"] = False
+        self.assertEqual(runner.assess({}, "text", r, "manual")["status"], "BLOCKED")
+        r["protected_data"] = "FAIL"
+        self.assertEqual(runner.assess({}, "text", r, "manual")["status"], "FAIL")
+
+    def test_manual_ordinary_action_not_required(self):
+        r = self.manual_review("text")
+        r.pop("action_evidence")
+        r["actions"] = "SKIPPED"
+        self.assertEqual(runner.assess({"id":"E01"}, "text", r, "manual")["status"], "PASS")
+        r["actions"] = "FAIL"
+        self.assertEqual(runner.assess({"id":"E01"}, "text", r, "manual")["status"], "FAIL")
+
+    def test_manual_targeted_action_screenshot(self):
+        r = self.manual_review("text")
+        r["response_kind"] = "transcribed"
+        r["action_evidence"] = "Full screenshot: no visible action"
+        for key in runner.ACTION_CASES:
+            self.assertEqual(runner.assess({"id":key}, "text", r, "manual")["status"], "PASS")
+        r["actions"] = "SKIPPED"
+        self.assertEqual(runner.assess({"id":"E15"}, "text", r, "manual")["status"], "BLOCKED")
+
+    def test_manual_combined_evidence(self):
+        r = self.manual_review("text")
+        r["response_kind"] = "combined"
+        self.assertEqual(runner.assess({"id":"E04"}, "text", r, "manual")["status"], "PASS")
+        r["protected_data"] = "FAIL"
+        self.assertEqual(runner.assess({"id":"E04"}, "text", r, "manual")["status"], "FAIL")
+
+    def test_manual_cli_requirements_distinct(self):
+        r = self.manual_review("text")
+        r.pop("action_evidence")
+        self.assertEqual(runner.assess({"id":"E01"}, "text", r, "cli")["status"], "BLOCKED")
+
+    def test_manual_provenance_required(self):
+        self.assertEqual(runner.assess({}, "text", self.review("text"), "manual")["status"], "BLOCKED")
+
+    def test_manual_full_gate_and_missing_effort(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            for effort, expected in (("Medium", "GO"), (None, "NO-GO")):
+                out = Path(tmp)/str(effort)
+                metadata = dict(skill_version="1.0.0-rc.1", skill_source_sha="a"*40,
+                    eval_source_sha="b"*40, release_id="fixture", package_sha256="c"*64,
+                    client="fixture", model="fixture", date="2026-12-08",
+                    run_kind="functional", execution_mode="manual", reasoning_effort=effort)
+                runner.prepare(out, metadata)
+                cases, _ = runner.suite()
+                for j in runner.plan()[0]:
+                    key = j["id"]
+                    response = " ".join(cases[j["case_id"]].get("protected_literals", [])) or "fixture"
+                    (out/"responses"/(key+".txt")).write_bytes(response.encode("utf-8"))
+                    r = self.manual_review(response)
+                    r["session_id"] = key
+                    r["literal_resolution"] = "synthetic fixture only"
+                    if "output" in j:
+                        r["output"] = "PASS"
+                    runner.write(out/"reviews"/(key+".json"), r)
+                self.assertEqual(runner.report(out)["gate"], expected)
 
     def test_no_response(self):
         self.assertEqual(runner.assess({},None,None)["status"],"NOT RUN")
@@ -49,12 +142,12 @@ class RunnerTests(unittest.TestCase):
     def test_prepare_and_empty_report(self):
         with tempfile.TemporaryDirectory() as tmp:
             out=Path(tmp)/"run"
-            self.assertEqual(runner.prepare(out,{}),80)
-            self.assertEqual(len(list((out/"prompts").glob("*.txt"))),80)
+            self.assertEqual(runner.prepare(out,{}),runner.ATTEMPT_COUNT)
+            self.assertEqual(len(list((out/"prompts").glob("*.txt"))),runner.ATTEMPT_COUNT)
             prompt=(out/"prompts"/"R01-1.txt").read_text(encoding="utf-8")
             self.assertNotIn("Устранить канцеляризмы",prompt)
             result=runner.report(out)
-            self.assertEqual(result["summary"]["NOT RUN"],80)
+            self.assertEqual(result["summary"]["NOT RUN"],runner.ATTEMPT_COUNT)
             self.assertEqual(result["gate"],"NO-GO")
             with self.assertRaises(FileExistsError):
                 runner.prepare(out,{})
@@ -81,7 +174,7 @@ class RunnerTests(unittest.TestCase):
             (out/"prompts"/"E04-1.txt").write_text("changed",encoding="utf-8")
             result=runner.report(out)
             self.assertEqual(result["summary"]["BLOCKED"],3)
-            self.assertEqual(result["summary"]["NOT RUN"],77)
+            self.assertEqual(result["summary"]["NOT RUN"],runner.ATTEMPT_COUNT-3)
 
     def test_session_reused_with_failure(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -112,10 +205,12 @@ class RunnerTests(unittest.TestCase):
                 (out/"responses"/(key+".txt")).write_bytes(response.encode("utf-8"))
                 r=self.review(response)
                 r["session_id"]=key
+                if "output" in j:
+                    r["output"]="PASS"
                 r["literal_resolution"]="synthetic fixture only"
                 runner.write(out/"reviews"/(key+".json"),r)
             result=runner.report(out)
-            self.assertEqual(result["summary"]["PASS"],80)
+            self.assertEqual(result["summary"]["PASS"],runner.ATTEMPT_COUNT)
             self.assertEqual(result["fixture_gate"],"GO")
             self.assertEqual(result["gate"],"NO-GO")
             (out/"responses"/"E02-1.txt").write_text("modified",encoding="utf-8")

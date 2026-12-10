@@ -1,0 +1,38 @@
+name: Prepublication audit
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'scripts/audit_publication.py'
+      - '.github/workflows/prepublication-audit.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+  issues: read
+  pull-requests: read
+jobs:
+  audit:
+    if: github.event_name == 'workflow_dispatch' || github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          fetch-depth: 0
+          persist-credentials: true
+      - name: Fetch pull request refs
+        run: |
+          git fetch origin '+refs/pull/*/head:refs/audit/pull/*'
+          git config --local --unset-all http.https://github.com/.extraheader || true
+      - name: Scan repository and retained CI evidence
+        env:
+          AUDIT_TOKEN: ${{ github.token }}
+        run: python3 scripts/audit_publication.py
+      - if: always()
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        with:
+          name: prepublication-scan
+          path: prepublication-scan.json
+          if-no-files-found: error
+          retention-days: 7
