@@ -6,6 +6,8 @@ MSP Humanizer — универсальный навык редакторской
 
 Навык работает с предоставленным текстом. Он не предназначен для определения авторства, обхода детекторов ИИ, перевода или обработки программного кода. Редакторские инструкции не требуют внешних API, скриптов или сетевого доступа. Сборка пакетов и испытания выполняются отдельными инструментами.
 
+MSP Humanizer — самостоятельный публичный продукт МСП Лаборатории под лицензией MIT. Он использует открытый стандарт [Agent Skills](https://agentskills.io/specification) и собственную [документацию совместимости](docs/compatibility.md). Установка MSP Skills и MSP Development не требуется. Разработка и выпуск следуют общим стандартам МСП Лаборатории, перечисленным в [AGENTS.md](AGENTS.md).
+
 ## Компоненты
 
 | Компонент | Источник |
@@ -13,6 +15,7 @@ MSP Humanizer — универсальный навык редакторской
 | Основные инструкции | [SKILL.md](SKILL.md) |
 | Редакторские правила | [references/rules.md](references/rules.md) |
 | Жанровые профили | [references/profiles.md](references/profiles.md) |
+| Совместимость | [docs/compatibility.md](docs/compatibility.md) |
 | Подключение | [docs/installation.md](docs/installation.md) |
 | Испытания и критерии приёмки | [evals/README.md](evals/README.md) |
 | Известные ограничения | [docs/known-issues.md](docs/known-issues.md) |
