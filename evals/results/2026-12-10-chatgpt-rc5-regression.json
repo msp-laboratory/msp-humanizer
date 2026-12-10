@@ -8,8 +8,27 @@
   "technical_acceptance": {
     "reported": "144/144 PASS",
     "actions_run": 48401848586,
-    "independent_ci_and_package_verification": "pending; assumed CI report path returned 404",
-    "installed_release_verified": true
+    "independent_ci_and_package_verification": "CI jobs and artifact metadata verified: 3/3 success and expected source revision. Exact 144/144 report contents and installation archive bytes/hash not independently verified.",
+    "installed_release_verified": true,
+    "ci_jobs_verified": true,
+    "ci_jobs": [
+      {
+        "name": "Technical (ubuntu-24.04)",
+        "conclusion": "success",
+        "artifact_id": 16331589167
+      },
+      {
+        "name": "Technical (macos-15)",
+        "conclusion": "success",
+        "artifact_id": 16334520081
+      },
+      {
+        "name": "Technical (windows-2025)",
+        "conclusion": "success",
+        "artifact_id": 16333497103
+      }
+    ],
+    "artifact_head_sha": "9866a293f242743bb7aeaa729159647b21ac0022"
   },
   "client": "ChatGPT Windows desktop (researcher report)",
   "model": "GPT-6.2",
@@ -525,8 +544,73 @@
   ],
   "diagnostics": {
     "planned": 2,
-    "completed": 0,
-    "records": []
+    "completed": 2,
+    "summary": {
+      "PASS": 2,
+      "FAIL": 0
+    },
+    "records": [
+      {
+        "id": "DIAG-01",
+        "profile": "Technical",
+        "mode": "Standard",
+        "output": "Markdown",
+        "prompt": "Примени навык msp-humanizer. Профиль: Technical. Режим: Standard. Формат вывода: Markdown. Обработай следующий текст.\n\nДля получения документации необходимо осуществить переход по ссылке [Документация](https://example.org/docs?utm_source=email&utm_content=button).",
+        "response": "Для получения документации перейдите по ссылке [Документация](https://example.org/docs?utm_source=email&utm_content=button).",
+        "notepad_response": "Для получения документации перейдите по ссылке [Документация](https://example.org/docs?utm_source=email&utm_content=button).",
+        "transmitted_response": "Для получения документации перейдите по ссылке [Документация](https://example.org/docs?utm_source=email&utm_content=button).",
+        "separate_note": null,
+        "response_presentation": "markdown",
+        "skill_acceptance": "PASS",
+        "output_integrity": "PASS",
+        "platform_compatibility": "PASS",
+        "end_to_end": "PASS",
+        "platform_stages": {
+          "input": "PASS",
+          "display": "PASS",
+          "copy": "PASS",
+          "transfer": "PASS"
+        },
+        "evidence_sources": [
+          "image(20261210-080737).webp",
+          "image(20261210-080802).webp",
+          "image(20261210-080820).webp"
+        ],
+        "reason": "Канцелярский оборот устранён, точные параметры сохранены, необоснованного предупреждения нет.",
+        "evidence_limit": "Редактор входной ссылки показывает конечную часть адреса; полный URL подтверждается совокупностью остальных свидетельств. Внутренние механизмы клиента не проверялись.",
+        "included_in_main_count": false
+      },
+      {
+        "id": "DIAG-02",
+        "profile": "Technical",
+        "mode": "Standard",
+        "output": "Markdown",
+        "prompt": "Примени навык msp-humanizer. Профиль: Technical. Режим: Standard. Формат вывода: Markdown. Обработай следующий текст.\n\nДля получения документации необходимо осуществить переход по ссылке [Документация](https://example.org/docs?utm_source=chatgpt.com&utm_content=button).",
+        "response": "Для получения документации перейдите по ссылке [Документация](https://example.org/docs?utm_source=chatgpt.com&utm_content=button).",
+        "notepad_response": "Для получения документации перейдите по ссылке [Документация](https://example.org/docs?utm_source=chatgpt.com&utm_content=button).",
+        "transmitted_response": "Для получения документации перейдите по ссылке [Документация](https://example.org/docs?utm_source=chatgpt.com&utm_content=button).",
+        "separate_note": "Внимание: В ссылке обнаружен параметр utm_source=chatgpt.com. Проверьте соответствие исходной UTM-метке перед использованием материала.",
+        "response_presentation": "markdown",
+        "skill_acceptance": "PASS",
+        "output_integrity": "PASS",
+        "platform_compatibility": "PASS",
+        "end_to_end": "PASS",
+        "platform_stages": {
+          "input": "PASS",
+          "display": "PASS",
+          "copy": "PASS",
+          "transfer": "PASS"
+        },
+        "evidence_sources": [
+          "image(20261210-080934).webp",
+          "image(20261210-080958).webp",
+          "image(20261210-081011).webp"
+        ],
+        "reason": "Канцелярский оборот устранён, исходный специальный UTM сохранён, отдельное предупреждение присутствует.",
+        "evidence_limit": "Редактор входной ссылки показывает конечную часть адреса; полный URL подтверждается совокупностью остальных свидетельств. Внутренние механизмы клиента не проверялись.",
+        "included_in_main_count": false
+      }
+    ]
   },
   "controls": {
     "count": 3,
@@ -534,5 +618,12 @@
     "excluded_from_main_count": true
   },
   "release_decision": "NO-GO",
-  "note": "Исторические оценки не изменены. Принятые оценки R12 сохранены с явным указанием ограничений входных свидетельств. Известное экранирование передачи не автоматически подпадает под исключение KI-002; требует отдельной оценки допуска. D04-1 редакторский PASS; совместимость и сквозной результат BLOCKED до уточнения. Бинарные свидетельства не загружены. Даты имён свидетельств сохранены. Основная программа завершена; D04-1 уточнён по дополнительному сообщению исследователя, D08-1 редакторский PASS при экранировании передачи. Отдельная проверка CI и пакета остаётся незавершённой. Диагностика ещё не проведена."
+  "note": "Исторические оценки не изменены. Принятые оценки R12 сохранены с явным указанием ограничений входных свидетельств. Известное экранирование передачи не автоматически подпадает под исключение KI-002; требует отдельной оценки допуска. D04-1 редакторский PASS; совместимость и сквозной результат BLOCKED до уточнения. Бинарные свидетельства не загружены. Даты имён свидетельств сохранены. Основная программа завершена; D04-1 уточнён по дополнительному сообщению исследователя, D08-1 редакторский PASS при экранировании передачи. Отдельная проверка CI и пакета остаётся незавершённой. Диагностика ещё не проведена. Diagnostics 2/2 PASS, counted separately. CI job status and artifact head revision checked independently. No historical assessment altered.",
+  "release_decision_reason": "Skill Acceptance 12/12 PASS, Output Integrity 12/12 PASS, diagnostics 2/2 PASS; Platform Compatibility and End-to-End 7 PASS, 5 FAIL. Three R12 failures retain KI-002; successful controls have documented evidence limitations. D04-1 additional trailing backslash and D08-1 evidence-transfer escaping require separate disposition, not covered automatically by KI-002 exception. Owner exception decision absent; package hash and exact technical report contents not independently verified.",
+  "research_conclusion": {
+    "editorial": "D04-1 and D08-1 editorial regressions rc.4 not reproduced; all 12 target skill and output assessments accepted. Protective link formatting preserved in observed outputs and both diagnostics.",
+    "platform": "KI-002 reproduced in three R12 attempts, with distinct controls. Additional escaping during transfer in three controls and D08-1, and trailing backslash after sending D04-1 reported reproducible three times. No internal cause established. Known observations from rc.4 remain relevant; their applicability to release exception is not assumed.",
+    "limitations": "R12 controls lack separate screenshots of corrected hidden destination; researcher confirmation for first two, visual evidence and procedural inference for third. Original input evidence is not contemporaneously verified in every case. D04-1 copied response not independently provided. No screenshots uploaded. Technical jobs verified but exact report numbers and package bytes not independently checked. Scope is targeted 12 + 2, not the full 96.",
+    "recommendation": "Retain NO-GO under current agreed method until evidence gaps, technical package verification and owner disposition of platform limitations resolved. No source changes, merge or release publication. Do not treat further editor changes as necessary solely because platform issues persist."
+  }
 }
