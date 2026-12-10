@@ -29,7 +29,8 @@ jobs:
         env:
           AUDIT_TOKEN: ${{ github.token }}
         run: python3 scripts/audit_publication.py
-      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+      - if: always()
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
         with:
           name: prepublication-scan
           path: prepublication-scan.json

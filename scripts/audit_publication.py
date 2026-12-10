@@ -6,6 +6,8 @@ import os
 import re
 import subprocess
 import urllib.request
+import urllib.error
+import urllib.parse
 import zipfile
 from pathlib import Path
 
@@ -28,10 +30,27 @@ def git(*args):
 def scan(data):
     return {name: len(re.findall(pattern, data, re.I)) for name, pattern in PATTERNS.items() if re.search(pattern, data, re.I)}
 
+class NoRedirect(urllib.request.HTTPRedirectHandler):
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        return None
+
+
 def api(path, binary=False):
     request = urllib.request.Request("https://api.github.com/repos/" + os.environ["GITHUB_REPOSITORY"] + "/" + path,
         headers={"Authorization": "Bearer " + os.environ["AUDIT_TOKEN"], "Accept": "application/vnd.github+json", "X-GitHub-Api-Version": "2022-11-28"})
-    with urllib.request.urlopen(request, timeout=60) as response:
+    opener = urllib.request.build_opener(NoRedirect())
+    try:
+        response = opener.open(request, timeout=60)
+    except urllib.error.HTTPError as exc:
+        if not binary or exc.code not in (301, 302, 303, 307, 308):
+            raise
+        location = exc.headers.get('Location', '')
+        target = urllib.parse.urlsplit(location)
+        if target.scheme != 'https' or not target.hostname or target.username or target.password:
+            raise ValueError('invalid archive redirect')
+        # Signed download URL already authorizes access. Never forward the GitHub token.
+        response = urllib.request.urlopen(urllib.request.Request(location), timeout=60)
+    with response:
         data = response.read(64 * 1024 * 1024 + 1)
     if len(data) > 64 * 1024 * 1024:
         raise ValueError("response exceeds audit size limit")
@@ -140,3 +159,6 @@ if __name__ == "__main__":
             error("phase", phase.__name__, exc)
     Path("prepublication-scan.json").write_text(json.dumps(REPORT, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     print(json.dumps({"objects": len(REPORT["objects"]), "logs": len(REPORT["logs"]), "artifacts": len(REPORT["artifacts"]), "discussions": len(REPORT["discussions"]), "errors": REPORT["errors"], "deferred_runs": REPORT.get("deferred_runs", []), "status": "REVIEW REQUIRED"}, ensure_ascii=False))
+
+    if REPORT['errors']:
+        raise SystemExit(1)
