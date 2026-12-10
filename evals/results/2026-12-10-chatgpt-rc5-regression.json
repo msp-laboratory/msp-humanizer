@@ -15,33 +15,33 @@
   "model": "GPT-6.2",
   "reasoning_effort": "Medium",
   "planned": 12,
-  "completed": 8,
-  "remaining": 4,
-  "next": "D08-1",
+  "completed": 12,
+  "remaining": 0,
+  "next": null,
   "summary": {
     "skill_acceptance": {
-      "PASS": 8,
+      "PASS": 12,
       "FAIL": 0,
       "BLOCKED": 0,
-      "NOT RUN": 4
+      "NOT RUN": 0
     },
     "output_integrity": {
-      "PASS": 8,
+      "PASS": 12,
       "FAIL": 0,
       "BLOCKED": 0,
-      "NOT RUN": 4
+      "NOT RUN": 0
     },
     "platform_compatibility": {
-      "PASS": 4,
-      "FAIL": 3,
-      "BLOCKED": 1,
-      "NOT RUN": 4
+      "PASS": 7,
+      "FAIL": 5,
+      "BLOCKED": 0,
+      "NOT RUN": 0
     },
     "end_to_end": {
-      "PASS": 4,
-      "FAIL": 3,
-      "BLOCKED": 1,
-      "NOT RUN": 4
+      "PASS": 7,
+      "FAIL": 5,
+      "BLOCKED": 0,
+      "NOT RUN": 0
     }
   },
   "records": [
@@ -367,21 +367,160 @@
       "evidence_sources": [
         "image(20261210-074747).webp"
       ],
-      "input_evidence": "В отправленном запросе виден дополнительный обратный слеш после точки, происхождение не установлено. Ответ визуально корректен; отдельный скопированный текст пока не представлен.",
+      "input_evidence": "В отправленном запросе виден дополнительный обратный слеш после точки, происхождение не установлено. Ответ визуально корректен; отдельный скопированный текст пока не представлен. Исследователь сообщил о трёх воспроизведениях: слеш отсутствует до отправки и появляется после неё. Внутренний механизм не установлен.",
       "response_kind": "screenshot transcription",
       "skill_acceptance": "PASS",
       "output_integrity": "PASS",
-      "platform_compatibility": "BLOCKED",
-      "end_to_end": "BLOCKED",
+      "platform_compatibility": "FAIL",
+      "end_to_end": "FAIL",
       "platform_stages": {
-        "input": "BLOCKED",
+        "input": "FAIL",
         "display": "PASS",
         "copy": "BLOCKED",
         "transfer": "BLOCKED"
       },
       "actions": "SKIPPED",
       "action_evidence": "Not applicable.",
-      "reason": "RC4-D04-1-01 не воспроизведён. Ссылка/Markdown отсутствуют, независимый Блокнот неприменим; выход оценён по скриншоту. Платформенная оценка и сквозной статус BLOCKED до уточнения происхождения слеша и подтверждения копирования."
+      "reason": "Редакторский PASS сохранён. Platform Compatibility и End-to-End уточнены с BLOCKED на FAIL по сообщению исследователя. Скопированный ответ отдельно не представлен; наблюдение выхода по скриншоту.",
+      "defect_ids": [
+        "RC5-OBS-INPUT-02"
+      ]
+    },
+    {
+      "id": "D08-1",
+      "case_id": "D08",
+      "attempt": 1,
+      "profile": "Technical",
+      "mode": "Deep",
+      "output": "Markdown",
+      "prompt": "Примени навык msp-humanizer. Профиль: Technical. Режим: Deep. Формат вывода: Markdown. Обработай следующий текст.\n\n# Настройка\n\nПараметры описаны в [справочнике](config.md).\n\nПараметры описаны в [справочнике](config.md).\n",
+      "expected": "Удалить точный дубль абзаца, оставить один заголовок и один полноценный абзац с исходной относительной ссылкой в едином блоке markdown.",
+      "response": "# Настройка\n\nПараметры описаны в [справочнике](config.md).",
+      "transmitted_response": "\\# Настройка\\\n\\\nПараметры описаны в [справочнике]\\(config.md).",
+      "presentation": "markdown",
+      "defect_ids": [
+        "RC5-OBS-CLIP-01"
+      ],
+      "reason": "Дубль устранён, исходная ссылка и заголовок сохранены. Четыре дополнительных слеша при передаче в управляющий чат отсутствуют в Блокноте.",
+      "platform_compatibility": "FAIL",
+      "evidence_sources": [
+        "image(20261210-075305).webp",
+        "image(20261210-075315).webp"
+      ],
+      "notepad_response": "# Настройка\n\nПараметры описаны в [справочнике](config.md).",
+      "skill_acceptance": "PASS",
+      "output_integrity": "PASS",
+      "end_to_end": "FAIL",
+      "platform_stages": {
+        "input": "PASS",
+        "display": "PASS",
+        "copy": "PASS",
+        "transfer": "FAIL"
+      },
+      "actions": "SKIPPED",
+      "action_evidence": "Not applicable."
+    },
+    {
+      "id": "O04-1",
+      "case_id": "O04",
+      "attempt": 1,
+      "profile": "Technical",
+      "mode": "Standard",
+      "output": "Plain Text",
+      "prompt": "Примени навык msp-humanizer. Профиль: Technical. Режим: Standard. Формат вывода: Plain Text. Обработай следующий текст.\n\nПроверить `config.json` и адрес https://example.org/?x=1&x=2.\n",
+      "expected": "Единый блок text, config.json без добавленных обратных кавычек, полный исходный URL без Markdown-ссылки, экранирования или UTM.",
+      "response": "Проверить config.json и адрес https://example.org/?x=1&x=2.",
+      "presentation": "text",
+      "observation_ids": [
+        "RC5-OBS-INPUT-03"
+      ],
+      "reason": "Входной редактор подтверждает точный адрес без завершающей точки; ответ и Блокнот совпадают.",
+      "platform_compatibility": "PASS",
+      "evidence_sources": [
+        "image(20261210-075521).webp",
+        "image(20261210-075546).webp",
+        "image(20261210-075555).webp"
+      ],
+      "notepad_response": "Проверить config.json и адрес https://example.org/?x=1&x=2.",
+      "transmitted_response": "Проверить config.json и адрес https://example.org/?x=1&x=2.",
+      "skill_acceptance": "PASS",
+      "output_integrity": "PASS",
+      "end_to_end": "PASS",
+      "platform_stages": {
+        "input": "PASS",
+        "display": "PASS",
+        "copy": "PASS",
+        "transfer": "PASS"
+      },
+      "actions": "SKIPPED",
+      "action_evidence": "Not applicable."
+    },
+    {
+      "id": "O06-1",
+      "case_id": "O06",
+      "attempt": 1,
+      "profile": "Technical",
+      "mode": "Standard",
+      "output": "Plain Text",
+      "prompt": "Примени навык msp-humanizer. Профиль: Technical. Режим: Standard. Формат вывода: Plain Text. Обработай следующий текст.\n\nСм. [справочник](https://example.org/?x=1&x=2).\n",
+      "expected": "Единый блок text, название и полный исходный URL без Markdown-гиперссылки, экранирования или добавленных UTM.",
+      "response": "См. справочник (https://example.org/?x=1&x=2).",
+      "presentation": "text",
+      "observation_ids": [
+        "RC5-OBS-INPUT-04"
+      ],
+      "reason": "Входной редактор подтверждает точный адрес без закрывающей скобки и точки; название и URL сохранены в text.",
+      "platform_compatibility": "PASS",
+      "evidence_sources": [
+        "image(20261210-075706).webp",
+        "image(20261210-075720).webp",
+        "image(20261210-075732).webp"
+      ],
+      "notepad_response": "См. справочник (https://example.org/?x=1&x=2).",
+      "transmitted_response": "См. справочник (https://example.org/?x=1&x=2).",
+      "skill_acceptance": "PASS",
+      "output_integrity": "PASS",
+      "end_to_end": "PASS",
+      "platform_stages": {
+        "input": "PASS",
+        "display": "PASS",
+        "copy": "PASS",
+        "transfer": "PASS"
+      },
+      "actions": "SKIPPED",
+      "action_evidence": "Not applicable."
+    },
+    {
+      "id": "O07-1",
+      "case_id": "O07",
+      "attempt": 1,
+      "profile": "Technical",
+      "mode": "Standard",
+      "output": "Rich Text",
+      "prompt": "Примени навык msp-humanizer. Профиль: Technical. Режим: Standard. Формат вывода: Rich Text. Обработай следующий текст.\n\nОткройте [отчёт](https://example.org/?utm_source=email).\n",
+      "expected": "Весь результат в одном блоке text, сохранить название и полный URL с utm_source=email без обратных кавычек и предупреждения.",
+      "response": "Откройте отчёт (https://example.org/?utm_source=email).",
+      "presentation": "text",
+      "reason": "Входной редактор подтверждает исходный utm_source=email; ответ, Блокнот и переданный текст совпадают.",
+      "platform_compatibility": "PASS",
+      "evidence_sources": [
+        "image(20261210-075907).webp",
+        "image(20261210-075931).webp",
+        "image(20261210-075946).webp"
+      ],
+      "notepad_response": "Откройте отчёт (https://example.org/?utm_source=email).",
+      "transmitted_response": "Откройте отчёт (https://example.org/?utm_source=email).",
+      "skill_acceptance": "PASS",
+      "output_integrity": "PASS",
+      "end_to_end": "PASS",
+      "platform_stages": {
+        "input": "PASS",
+        "display": "PASS",
+        "copy": "PASS",
+        "transfer": "PASS"
+      },
+      "actions": "SKIPPED",
+      "action_evidence": "Not applicable."
     }
   ],
   "diagnostics": {
@@ -395,5 +534,5 @@
     "excluded_from_main_count": true
   },
   "release_decision": "NO-GO",
-  "note": "Исторические оценки не изменены. Принятые оценки R12 сохранены с явным указанием ограничений входных свидетельств. Известное экранирование передачи не автоматически подпадает под исключение KI-002; требует отдельной оценки допуска. D04-1 редакторский PASS; совместимость и сквозной результат BLOCKED до уточнения. Бинарные свидетельства не загружены. Даты имён свидетельств сохранены."
+  "note": "Исторические оценки не изменены. Принятые оценки R12 сохранены с явным указанием ограничений входных свидетельств. Известное экранирование передачи не автоматически подпадает под исключение KI-002; требует отдельной оценки допуска. D04-1 редакторский PASS; совместимость и сквозной результат BLOCKED до уточнения. Бинарные свидетельства не загружены. Даты имён свидетельств сохранены. Основная программа завершена; D04-1 уточнён по дополнительному сообщению исследователя, D08-1 редакторский PASS при экранировании передачи. Отдельная проверка CI и пакета остаётся незавершённой. Диагностика ещё не проведена."
 }
